@@ -3671,9 +3671,7 @@
                         },
                         "options": {
                           "type": "object",
-                          "additionalProperties": {
-                            "type": "string"
-                          }
+                          "additionalProperties": true
                         },
                         "weightG": {
                           "type": "integer",
@@ -4061,9 +4059,7 @@
                               },
                               "options": {
                                 "type": "object",
-                                "additionalProperties": {
-                                  "type": "string"
-                                }
+                                "additionalProperties": true
                               },
                               "variantState": {
                                 "type": "string"
@@ -4386,9 +4382,7 @@
                               },
                               "options": {
                                 "type": "object",
-                                "additionalProperties": {
-                                  "type": "string"
-                                }
+                                "additionalProperties": true
                               },
                               "variantState": {
                                 "type": "string"
@@ -4842,9 +4836,7 @@
                   },
                   "options": {
                     "type": "object",
-                    "additionalProperties": {
-                      "type": "string"
-                    }
+                    "additionalProperties": true
                   },
                   "weightG": {
                     "type": "integer",
@@ -5146,9 +5138,7 @@
                 "properties": {
                   "options": {
                     "type": "object",
-                    "additionalProperties": {
-                      "type": "string"
-                    }
+                    "additionalProperties": true
                   },
                   "weightG": {
                     "type": "integer",

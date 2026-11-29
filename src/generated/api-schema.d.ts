@@ -3892,7 +3892,7 @@ export interface operations {
                     variants?: {
                         sku: string;
                         options: {
-                            [key: string]: string;
+                            [key: string]: unknown;
                         };
                         weightG?: number;
                     }[];
@@ -4062,7 +4062,7 @@ export interface operations {
                             brandId: string;
                             sku: string;
                             options: {
-                                [key: string]: string;
+                                [key: string]: unknown;
                             };
                             variantState: string;
                             rowVersion: number;
@@ -4212,7 +4212,7 @@ export interface operations {
                             brandId: string;
                             sku: string;
                             options: {
-                                [key: string]: string;
+                                [key: string]: unknown;
                             };
                             variantState: string;
                             priceVersions?: {
@@ -4388,7 +4388,7 @@ export interface operations {
                 "application/json": {
                     sku: string;
                     options: {
-                        [key: string]: string;
+                        [key: string]: unknown;
                     };
                     weightG?: number;
                 };
@@ -4680,7 +4680,7 @@ export interface operations {
             content: {
                 "application/json": {
                     options?: {
-                        [key: string]: string;
+                        [key: string]: unknown;
                     };
                     weightG?: number;
                     gtin?: string | null;

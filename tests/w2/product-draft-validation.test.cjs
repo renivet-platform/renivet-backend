@@ -35,6 +35,16 @@ test('REN2-62 canonicalizes SKU variant options and rejects invalid variant inpu
   assert.equal(Object.hasOwn(prototypeKey.options, '__proto__'), true, 'untrusted option keys cannot mutate object prototypes or disappear');
 });
 
+test('REN2-124 preserves typed variant attributes for category validation', () => {
+  const normalized = service.normalizeVariantCreate({ sku: 'typed-sku', options: {
+    size: 'M', reversible: true, sleeve_length: { value: 19.5, unitCode: 'cm' }, care: ['hand_wash', 'dry_flat'],
+  } });
+  assert.deepEqual(normalized.options, {
+    care: ['hand_wash', 'dry_flat'], reversible: true, size: 'M', sleeve_length: { value: 19.5, unitCode: 'cm' },
+  });
+  assert.throws(() => service.normalizeVariantCreate({ sku: 'typed-sku', options: { size: null } }), { code: 'PRODUCT_DRAFT_INVALID' });
+});
+
 test('REN2-62 requires a safe row-version for variant updates and deactivation', () => {
   assert.equal(service.parseVariantIfMatch('"9"'), 9);
   for (const value of [undefined, '9', '"0"', 'W/"9"', '"1", "9"']) {

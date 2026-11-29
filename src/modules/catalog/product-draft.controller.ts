@@ -40,7 +40,7 @@ const PRICE_VERSION_SCHEMA = { type: 'object', required: ['id','variantId','curr
 } };
 const VARIANT_DETAIL_SCHEMA = { type: 'object', required: ['id','productId','brandId','sku','options','variantState'], additionalProperties: false, properties: {
   id: { type: 'string', format: 'uuid' }, productId: { type: 'string', format: 'uuid' }, brandId: { type: 'string', format: 'uuid' }, sku: { type: 'string' },
-  options: { type: 'object', additionalProperties: { type: 'string' } }, variantState: { type: 'string' },
+  options: { type: 'object', additionalProperties: true }, variantState: { type: 'string' },
   priceVersions: { type: 'array', items: PRICE_VERSION_SCHEMA }, mediaLinks: { type: 'array', items: MEDIA_LINK_SCHEMA },
 } };
 
@@ -64,7 +64,7 @@ export class ProductDraftController {
   @ApiOperation({ operationId: 'createBrandProduct', summary: 'Create a progressive parent product draft', description: 'Creates an incomplete brand-owned draft with its immutable category schema pin; variants, price and media are not required until later workflow steps. Linear: REN2-61.' })
   @ApiHeader({ name: 'Idempotency-Key', required: true, schema: { type: 'string', minLength: 1, maxLength: 120 } })
   @ApiBody({ schema: { type: 'object', required: ['styleCode', 'categoryCode', 'categorySchemaVersion', 'title'], additionalProperties: false,
-    properties: { styleCode: { type: 'string', minLength: 1 }, categoryCode: { type: 'string' }, categorySchemaVersion: { type: 'integer', minimum: 1 }, title: { type: 'string', minLength: 1 }, description: { type: 'string' }, attributes: { type: 'object', additionalProperties: true }, variants: { type: 'array', minItems: 0, items: { type: 'object', required: ['sku', 'options'], additionalProperties: false, properties: { sku: { type: 'string', minLength: 1, maxLength: 40, pattern: '^[A-Za-z0-9_.-]+$' }, options: { type: 'object', additionalProperties: { type: 'string' } }, weightG: { type: 'integer', minimum: 0 } } } } } } })
+    properties: { styleCode: { type: 'string', minLength: 1 }, categoryCode: { type: 'string' }, categorySchemaVersion: { type: 'integer', minimum: 1 }, title: { type: 'string', minLength: 1 }, description: { type: 'string' }, attributes: { type: 'object', additionalProperties: true }, variants: { type: 'array', minItems: 0, items: { type: 'object', required: ['sku', 'options'], additionalProperties: false, properties: { sku: { type: 'string', minLength: 1, maxLength: 40, pattern: '^[A-Za-z0-9_.-]+$' }, options: { type: 'object', additionalProperties: true }, weightG: { type: 'integer', minimum: 0 } } } } } } })
   @ApiResponse({ status: 201, description: 'Draft created.', schema: ({ type: 'object', required: ['productId','publicationState','contentVersion','qcState','categorySchemaVersion'], properties: { productId: { type: 'string', format: 'uuid' }, publicationState: { type: 'string', const: 'DRAFT' }, contentVersion: { type: 'integer', const: 1 }, rowVersion: { type: 'integer', const: 1 }, variantIds: { type: 'array', items: { type: 'string', format: 'uuid' } }, qcState: { type: 'string', const: 'NOT_SUBMITTED' }, categorySchemaVersion: { type: 'integer', minimum: 1 } } } as unknown as SchemaObject) })
   @ApiResponse({ status: 401, description: 'Missing or invalid first-party session.', schema: ERROR_SCHEMA })
   @ApiResponse({ status: 403, description: 'Brand permission or CSRF denied.', schema: ERROR_SCHEMA })
@@ -124,7 +124,7 @@ export class ProductDraftController {
   @ApiHeader({ name: 'If-Match', required: true, schema: { type: 'string', example: '"1"' }, description: 'Quoted parent product rowVersion.' })
   @ApiBody({ schema: { type: 'object', required: ['sku','options'], additionalProperties: false, properties: {
     sku: { type: 'string', minLength: 1, maxLength: 40, pattern: '^[A-Za-z0-9_.-]+$' },
-    options: { type: 'object', additionalProperties: { type: 'string' } }, weightG: { type: 'integer', minimum: 0 },
+    options: { type: 'object', additionalProperties: true }, weightG: { type: 'integer', minimum: 0 },
   } } })
   @ApiResponse({ status: 201, description: 'Success', schema: { type: 'object', required: ['id','status','requestId'], properties: {
     id: { type: 'string', format: 'uuid' }, status: { type: 'string' }, requestId: { type: 'string' }, rowVersion: { type: 'integer', minimum: 1 },
@@ -155,7 +155,7 @@ export class ProductDraftController {
   @ApiHeader({ name: 'Idempotency-Key', required: true, schema: { type: 'string', minLength: 1, maxLength: 120 } })
   @ApiHeader({ name: 'If-Match', required: true, schema: { type: 'string', example: '"1"' }, description: 'Quoted parent product rowVersion.' })
   @ApiBody({ schema: { type: 'object', minProperties: 1, additionalProperties: false, properties: {
-    options: { type: 'object', additionalProperties: { type: 'string' } }, weightG: { type: 'integer', minimum: 0 },
+    options: { type: 'object', additionalProperties: true }, weightG: { type: 'integer', minimum: 0 },
     gtin: { type: ['string','null'] }, reasonCode: { type: 'string' },
   } } })
   @ApiResponse({ status: 200, description: 'Success', schema: { type: 'object', required: ['id','status','requestId'], properties: {
