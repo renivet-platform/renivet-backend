@@ -31,6 +31,7 @@ interface AttributeRow extends PermissionRow {
   readonly required_by_default: boolean | null;
   readonly conditional_ast: Record<string, unknown> | null;
   readonly allowed_values: unknown;
+  readonly unit_code: string | null;
 }
 interface CategoryVersionRow extends AttributeRow {
   readonly version_id: string | null;
@@ -108,7 +109,7 @@ export class CatalogReadPostgresRepository implements CatalogReadRepository {
             WHERE c.id=$4
          ), page AS (
            SELECT r.attribute_code, r.scope_type, r.value_type, r.required_by_default,
-                  r.conditional_ast, r.allowed_values, selected_version.schema_version_id,
+                  r.conditional_ast, r.allowed_values, r.unit_code, selected_version.schema_version_id,
                   selected_version.version AS schema_version, selected_version.validator_version
              FROM selected_version JOIN catalogue.category_schema_attribute_rules r
                ON r.schema_version_id=selected_version.schema_version_id
@@ -154,7 +155,7 @@ export class CatalogReadPostgresRepository implements CatalogReadRepository {
             WHERE v.category_id=$4 AND v.version=$5 AND v.state='PUBLISHED'
          ), rules AS (
            SELECT r.attribute_code, r.scope_type, r.value_type, r.required_by_default,
-                  r.conditional_ast, r.allowed_values, selected_version.id AS schema_version_id,
+                  r.conditional_ast, r.allowed_values, r.unit_code, selected_version.id AS schema_version_id,
                   selected_version.version AS schema_version, selected_version.validator_version
              FROM selected_version JOIN catalogue.category_schema_attribute_rules r
                ON r.schema_version_id=selected_version.id
@@ -205,6 +206,7 @@ function attributeDefinition(row: AttributeRow): Record<string, unknown> {
     required: row.required_by_default,
     condition,
     ...(allowedValues === undefined ? {} : { allowedValues }),
+    ...(row.unit_code ? { unitCode: row.unit_code } : {}),
     schemaVersionId: row.schema_version_id,
     validatorVersion: row.validator_version,
     conditionalAst: condition,

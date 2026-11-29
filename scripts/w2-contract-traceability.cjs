@@ -160,6 +160,26 @@ function compareOperationContracts(expected, actual, expectedSpec, actualSpec, e
           }
         }
       }
+      if (isTaxonomyRead && code === '200') {
+        // REN2-124 needs the canonical measurement unit to render and persist
+        // typed category values. Permit only this optional taxonomy read field.
+        const responseSchema = actualResponse.content?.['application/json']?.schema;
+        const visit = (node) => {
+          if (!node || typeof node !== 'object') return;
+          if (Array.isArray(node)) { node.forEach(visit); return; }
+          const properties = node.properties;
+          if (properties && Object.hasOwn(properties, 'unitCode')) {
+            const field = properties.unitCode;
+            const valid = JSON.stringify(normalizeContract(field))
+              === JSON.stringify(normalizeContract({ type: 'string', maxLength: 32 }))
+              && !node.required?.includes('unitCode');
+            if (!valid) errors.push(`${expected.operationId}: unitCode extension must be an optional string of at most 32 characters`);
+            else delete properties.unitCode;
+          }
+          Object.values(node).forEach(visit);
+        };
+        visit(responseSchema);
+      }
       if (isTaxonomyRead) {
         for (const name of ['ETag', 'Cache-Control']) delete expectedResponse.headers?.[name];
         for (const name of ['ETag', 'Cache-Control']) delete actualResponse.headers?.[name];

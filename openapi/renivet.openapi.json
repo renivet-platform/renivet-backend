@@ -13084,6 +13084,10 @@
               "type": "string"
             }
           },
+          "unitCode": {
+            "type": "string",
+            "maxLength": 32
+          },
           "schemaVersionId": {
             "type": "string",
             "format": "uuid"

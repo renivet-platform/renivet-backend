@@ -1622,6 +1622,7 @@ export interface components {
             required: boolean;
             condition?: Record<string, never> | null;
             allowedValues?: string[];
+            unitCode?: string;
             /** Format: uuid */
             schemaVersionId?: string;
             validatorVersion?: string;
