@@ -114,8 +114,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Request a verification, phone registration/sign-in, or recovery challenge
-         * @description Public operation with no authentication or permission requirement. Creates a short-lived one-use challenge for an eligible contact and purpose. phone_registration creates a pending, passwordless phone account and activates it plus creates a first-party session only after correct verification. Existing/ineligible phone numbers receive a neutral accepted response and no usable registration challenge. phone_login is available only for active accounts with an already verified phone. Password recovery is available only to an active account with verified email and an active password credential. Email requires complete SMTP configuration; phone requires complete Fast2SMS DLT configuration. Missing provider configuration sends no message. Verification: REN2-22 and REN2-23; phone-only registration: REN2-110.
+         * Request a verification, email/phone sign-in, phone registration, or recovery challenge
+         * @description Public operation with no authentication or permission requirement. Creates a short-lived one-use challenge for an eligible contact and purpose. email_login is available only for active accounts with an already verified email; unknown/ineligible addresses receive a neutral accepted response with no usable challenge. phone_registration creates a pending, passwordless phone account and activates it plus creates a first-party session only after correct verification. Existing/ineligible phone numbers receive a neutral accepted response and no usable registration challenge. phone_login is available only for active accounts with an already verified phone. Password recovery is available only to an active account with verified email and an active password credential. Email requires a configured purpose-compatible transactional adapter; phone requires complete Fast2SMS DLT configuration. Missing provider configuration sends no message. Verification: REN2-22, REN2-23, REN2-129; phone-only registration: REN2-110.
          */
         post: operations["createOtpChallenge"];
         delete?: never;
@@ -1395,7 +1395,7 @@ export interface components {
              * @example email_verification
              * @enum {string}
              */
-            purpose: "email_verification" | "phone_verification" | "phone_login" | "phone_registration" | "password_recovery";
+            purpose: "email_verification" | "email_login" | "phone_verification" | "phone_login" | "phone_registration" | "password_recovery";
             /**
              * @description Email address or E.164 phone number. The requested channel and purpose must match.
              * @example buyer@example.test
@@ -1420,7 +1420,7 @@ export interface components {
              * @example email_verification
              * @enum {string}
              */
-            purpose: "email_verification" | "phone_verification" | "phone_login" | "phone_registration" | "password_recovery";
+            purpose: "email_verification" | "email_login" | "phone_verification" | "phone_login" | "phone_registration" | "password_recovery";
             /**
              * @description Six-digit synthetic example. Real codes are delivered out of band.
              * @example 123456

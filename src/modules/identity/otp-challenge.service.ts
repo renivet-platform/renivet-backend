@@ -5,7 +5,7 @@ import { OtpDeliveryPort } from './otp-delivery';
 import { PasswordHashService, isNewPasswordAllowed } from './passwords';
 
 export type OtpChannel = 'email' | 'phone';
-export type OtpPurpose = 'email_verification' | 'phone_verification' | 'phone_login' | 'phone_registration' | 'password_recovery';
+export type OtpPurpose = 'email_verification' | 'email_login' | 'phone_verification' | 'phone_login' | 'phone_registration' | 'password_recovery';
 
 export interface OtpChallengeRepositoryPort {
   findChallengeTarget(channel: OtpChannel, purpose: OtpPurpose, destination: string): Promise<{ userId: string; destination: string } | null>;
@@ -41,7 +41,7 @@ export class OtpChallengeError extends AuthHttpError {
 const genericUnavailable = () => new OtpChallengeError(503, 'AUTH_SERVICE_UNAVAILABLE', 'Authentication is temporarily unavailable.');
 const genericDenied = () => new OtpChallengeError(401, 'AUTHENTICATION_FAILED', 'The challenge could not be verified.');
 const validPurpose = (channel: OtpChannel, purpose: OtpPurpose): boolean =>
-  (channel === 'email' && ['email_verification', 'password_recovery'].includes(purpose)) || (channel === 'phone' && ['phone_verification', 'phone_login', 'phone_registration'].includes(purpose));
+  (channel === 'email' && ['email_verification', 'email_login', 'password_recovery'].includes(purpose)) || (channel === 'phone' && ['phone_verification', 'phone_login', 'phone_registration'].includes(purpose));
 
 export function makeOtpProof(key: string, input: {
   challengeId: string; userId: string; channel: OtpChannel; purpose: OtpPurpose; destination: string; code: string;
@@ -132,7 +132,7 @@ export class OtpChallengeService {
       if (request.purpose === 'password_recovery') {
         try { passwordHash = await this.passwords!.hash(request.newPassword!); } catch { throw genericUnavailable(); }
       }
-      const createsSession = request.purpose === 'phone_login' || request.purpose === 'phone_registration';
+      const createsSession = request.purpose === 'phone_login' || request.purpose === 'phone_registration' || request.purpose === 'email_login';
       const sessionToken = createsSession ? randomBytes(32).toString('base64url') : undefined;
       const absoluteTtl = this.options.absoluteSessionTtlSeconds ?? 604_800;
       const expiresInSeconds = Math.min(this.options.sessionTtlSeconds ?? 1_800, absoluteTtl);

@@ -514,7 +514,7 @@
     },
     "/api/v1/auth/challenges": {
       "post": {
-        "description": "Public operation with no authentication or permission requirement. Creates a short-lived one-use challenge for an eligible contact and purpose. phone_registration creates a pending, passwordless phone account and activates it plus creates a first-party session only after correct verification. Existing/ineligible phone numbers receive a neutral accepted response and no usable registration challenge. phone_login is available only for active accounts with an already verified phone. Password recovery is available only to an active account with verified email and an active password credential. Email requires complete SMTP configuration; phone requires complete Fast2SMS DLT configuration. Missing provider configuration sends no message. Verification: REN2-22 and REN2-23; phone-only registration: REN2-110.",
+        "description": "Public operation with no authentication or permission requirement. Creates a short-lived one-use challenge for an eligible contact and purpose. email_login is available only for active accounts with an already verified email; unknown/ineligible addresses receive a neutral accepted response with no usable challenge. phone_registration creates a pending, passwordless phone account and activates it plus creates a first-party session only after correct verification. Existing/ineligible phone numbers receive a neutral accepted response and no usable registration challenge. phone_login is available only for active accounts with an already verified phone. Password recovery is available only to an active account with verified email and an active password credential. Email requires a configured purpose-compatible transactional adapter; phone requires complete Fast2SMS DLT configuration. Missing provider configuration sends no message. Verification: REN2-22, REN2-23, REN2-129; phone-only registration: REN2-110.",
         "operationId": "createOtpChallenge",
         "parameters": [],
         "requestBody": {
@@ -579,7 +579,7 @@
             }
           }
         },
-        "summary": "Request a verification, phone registration/sign-in, or recovery challenge",
+        "summary": "Request a verification, email/phone sign-in, phone registration, or recovery challenge",
         "tags": [
           "Otp"
         ]
@@ -12508,6 +12508,7 @@
             "type": "string",
             "enum": [
               "email_verification",
+              "email_login",
               "phone_verification",
               "phone_login",
               "phone_registration",
@@ -12556,6 +12557,7 @@
             "type": "string",
             "enum": [
               "email_verification",
+              "email_login",
               "phone_verification",
               "phone_login",
               "phone_registration",

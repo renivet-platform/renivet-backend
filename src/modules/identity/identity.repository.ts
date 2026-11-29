@@ -323,7 +323,7 @@ export class IdentityRepository implements IdentityRepositoryPort, OtpChallengeR
     const column = channel === 'email' ? 'email' : 'phone';
     const verifiedColumn = channel === 'email' ? 'email_verified_at' : 'phone_verified_at';
     const recovery = purpose === 'password_recovery';
-    const login = purpose === 'phone_login';
+    const login = purpose === 'phone_login' || purpose === 'email_login';
     const result = await this.requirePool().query<{ id: string; destination: string }>(
       `SELECT id, ${column} AS destination
          FROM identity.users
@@ -353,7 +353,7 @@ export class IdentityRepository implements IdentityRepositoryPort, OtpChallengeR
       const contactColumn = channel === 'email' ? 'email' : 'phone';
       const verifiedColumn = channel === 'email' ? 'email_verified_at' : 'phone_verified_at';
       const recovery = input.kind === 'email:password_recovery';
-      const login = input.kind === 'phone:phone_login';
+      const login = input.kind === 'phone:phone_login' || input.kind === 'email:email_login';
       const current = await client.query(
         `SELECT id FROM identity.users
           WHERE id = $1 AND ${contactColumn} = $2 AND ${verifiedColumn} IS ${(recovery || login) ? 'NOT ' : ''}NULL
@@ -426,6 +426,8 @@ export class IdentityRepository implements IdentityRepositoryPort, OtpChallengeR
       const destination = channel === 'email' ? owner.email : owner.phone;
       const eligible = input.purpose === 'phone_login'
         ? owner.phone_verified_at !== null && owner.state === 'active'
+        : input.purpose === 'email_login'
+        ? owner.email_verified_at !== null && owner.state === 'active'
         : input.purpose === 'phone_registration'
         ? owner.phone_verified_at === null && owner.state === 'pending_verification' && owner.email === null && !owner.has_active_credential
         : input.purpose === 'password_recovery'
@@ -452,7 +454,7 @@ export class IdentityRepository implements IdentityRepositoryPort, OtpChallengeR
         );
         await client.query('COMMIT'); return 'denied';
       }
-      if (input.purpose === 'phone_login' || input.purpose === 'phone_registration') {
+      if (input.purpose === 'phone_login' || input.purpose === 'phone_registration' || input.purpose === 'email_login') {
         if (!input.sessionTokenHash || !input.sessionExpiresAt || !input.absoluteExpiresAt || !input.ipHash) { await client.query('ROLLBACK'); return 'denied'; }
         if (input.purpose === 'phone_registration') {
           const activated = await client.query(
@@ -477,7 +479,7 @@ export class IdentityRepository implements IdentityRepositoryPort, OtpChallengeR
                     CASE WHEN ${activeAdmin('identity.users.id')} THEN clock_timestamp()+interval '12 hours'
                       ELSE $5::timestamptz END)
               FROM identity.users
-            WHERE id = $1 AND state = 'active' AND phone_verified_at IS NOT NULL
+            WHERE id = $1 AND state = 'active' AND ${input.purpose === 'email_login' ? 'email_verified_at' : 'phone_verified_at'} IS NOT NULL
            RETURNING id`,
           [challenge.user_id, input.sessionTokenHash, input.sessionExpiresAt, input.ipHash, input.absoluteExpiresAt],
         );
@@ -517,7 +519,7 @@ export class IdentityRepository implements IdentityRepositoryPort, OtpChallengeR
         [input.id],
       );
       await client.query('COMMIT');
-      return input.purpose === 'phone_login' || input.purpose === 'phone_registration' ? { status: 'authenticated', userId: challenge.user_id } : 'verified';
+      return input.purpose === 'phone_login' || input.purpose === 'phone_registration' || input.purpose === 'email_login' ? { status: 'authenticated', userId: challenge.user_id } : 'verified';
     } catch (error) {
       await client.query('ROLLBACK').catch(() => undefined);
       throw error;

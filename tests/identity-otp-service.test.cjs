@@ -108,6 +108,33 @@ test('phone registration prepares a pending identity, sends a registration-only 
   assert.ok(proof.sessionExpiresAt instanceof Date);
 });
 
+test('email OTP login is purpose-bound and creates session material only after verification', async () => {
+  const { service, calls } = fixture({
+    options: { codeGenerator: () => '765432' },
+    repository: { verify: async (input) => { calls.push(['verified-email-login-input', input]); return { status: 'authenticated', userId: 'email-user' }; } },
+    delivery: { available: true, availableFor: (channel, purpose) => channel === 'email' && purpose === 'email_login', send: async (message) => calls.push(['send', message]) },
+  });
+  const issued = await service.issue({ channel: 'email', purpose: 'email_login', destination: ' Buyer@Example.Test ' }, '198.51.100.4');
+  assert.equal(issued.status, 'accepted');
+  assert.equal(calls.find(([kind]) => kind === 'send')[1].purpose, 'email_login');
+  const signedIn = await service.verify({ challengeId: issued.challengeId, purpose: 'email_login', code: '765432' }, '198.51.100.4');
+  assert.equal(signedIn.status, 'authenticated');
+  assert.equal(signedIn.userId, 'email-user');
+  assert.match(signedIn.sessionToken, /^[A-Za-z0-9_-]{43}$/);
+  const proof = calls.find(([kind]) => kind === 'verified-email-login-input')[1];
+  assert.match(proof.sessionTokenHash, /^[a-f0-9]{64}$/);
+  assert.equal(proof.ipHash.length, 64);
+});
+
+test('email OTP login cannot be delivered through an adapter that only supports verification and recovery', async () => {
+  const { service } = fixture({
+    delivery: { available: true, availableFor: (_channel, purpose) => purpose === 'email_verification' || purpose === 'password_recovery', send: async () => { throw new Error('must not send'); } },
+  });
+  await assert.rejects(service.issue({ channel: 'email', purpose: 'email_login', destination: 'buyer@example.test' }, '127.0.0.1'),
+    (error) => error instanceof OtpChallengeError && error.status === 503);
+});
+
+
 test('provider outage invalidates the persisted challenge and preserves neutral accepted response', async () => {
   const { service, calls } = fixture({ delivery: { available: true, send: async () => { throw new Error('provider secret'); } } });
   const result = await service.issue({ channel: 'email', purpose: 'email_verification', destination: 'buyer@example.test' }, '127.0.0.1');

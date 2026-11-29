@@ -30,7 +30,7 @@ export class ResendDirectOtpDelivery implements OtpDeliveryPort {
   }
   get available(): boolean { return Boolean(this.apiKey) && sender(this.from); }
   availableFor(channel: OtpDeliveryMessage['channel'],purpose: OtpDeliveryMessage['purpose']): boolean {
-    return this.available && channel==='email' && (purpose==='email_verification'||purpose==='password_recovery');
+    return this.available && channel==='email' && (purpose==='email_verification'||purpose==='email_login'||purpose==='password_recovery');
   }
   private report(failure: ResendOtpDeliveryFailure) {
     try { this.onDeliveryFailure?.(failure); } catch { /* Diagnostics never expose private data. */ }
@@ -41,8 +41,8 @@ export class ResendDirectOtpDelivery implements OtpDeliveryPort {
        ||message.expiresInSeconds<1||message.expiresInSeconds>3600||signal?.aborted)
       throw new Error('Email delivery failed.');
     const minutes=Math.ceil(message.expiresInSeconds/60);
-    const subject=message.purpose==='email_verification'?'Your Renivet verification code':'Your Renivet password reset code';
-    const action=message.purpose==='email_verification'?'verify your email':'reset your password';
+    const subject=message.purpose==='email_verification'?'Your Renivet verification code':message.purpose==='email_login'?'Your Renivet sign-in code':'Your Renivet password reset code';
+    const action=message.purpose==='email_verification'?'verify your email':message.purpose==='email_login'?'sign in to your Renivet account':'reset your password';
     const controller=new AbortController();
     const cancel=()=>controller.abort();
     signal?.addEventListener('abort',cancel,{once:true});
