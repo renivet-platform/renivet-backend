@@ -2085,6 +2085,27 @@
       "response": []
     },
     {
+      "name": "listCategories",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/storefront/categories",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "storefront",
+            "categories"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/storefront/categories. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
       "name": "getHome",
       "request": {
         "method": "GET",
@@ -2187,6 +2208,49 @@
           ]
         },
         "description": "Generated from implemented OpenAPI: GET /api/v1/storefront/policies. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "searchProducts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/storefront/products",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "storefront",
+            "products"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/storefront/products. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getProduct",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/storefront/products/{{productId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "storefront",
+            "products",
+            "{{productId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/storefront/products/{productId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
       },
       "response": []
     },
