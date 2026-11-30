@@ -13126,6 +13126,95 @@
         },
         "x-renivet-permission": "policy.archive"
       }
+    },
+    "/api/v1/storefront/categories": {
+      "get": {
+        "operationId": "listCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List active public catalogue categories",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      }
+    },
+    "/api/v1/storefront/products": {
+      "get": {
+        "operationId": "searchProducts",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "brandId",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Search published catalogue products with bounded filters",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      }
+    },
+    "/api/v1/storefront/products/{productId}": {
+      "get": {
+        "operationId": "getProduct",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Read a published product detail and safe media",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      }
     }
   },
   "info": {

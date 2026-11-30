@@ -197,7 +197,10 @@
     { "operationId": "getHome", "method": "GET", "path": "/api/v1/storefront/home", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/task/REN2-146-campaigns" },
     { "operationId": "listCampaigns", "method": "GET", "path": "/api/v1/admin/campaigns", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/task/REN2-146-campaigns" },
     { "operationId": "createCampaign", "method": "POST", "path": "/api/v1/admin/campaigns", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/task/REN2-146-campaigns" },
-    { "operationId": "updateCampaign", "method": "PATCH", "path": "/api/v1/admin/campaigns/{campaignId}", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/task/REN2-146-campaigns" }
-    ,{ "operationId": "listPolicies", "method": "GET", "path": "/api/v1/storefront/policies", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/task/REN2-147-related-recent-policy" }
+    { "operationId": "updateCampaign", "method": "PATCH", "path": "/api/v1/admin/campaigns/{campaignId}", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/task/REN2-146-campaigns" },
+    { "operationId": "listPolicies", "method": "GET", "path": "/api/v1/storefront/policies", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/task/REN2-147-related-recent-policy" },
+    { "operationId": "listCategories", "method": "GET", "path": "/api/v1/storefront/categories", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/epic/REN2-132-storefront" },
+    { "operationId": "searchProducts", "method": "GET", "path": "/api/v1/storefront/products", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/epic/REN2-132-storefront" },
+    { "operationId": "getProduct", "method": "GET", "path": "/api/v1/storefront/products/{productId}", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/epic/REN2-132-storefront" }
   ]
 }
