@@ -38,7 +38,8 @@ test('REN2-22/23/129 OTP verification, email sign-in, and account recovery HTTP/
   const redis = new Redis(redisUrl, { maxRetriesPerRequest: 1, connectTimeout: 1_000 });
   const token = randomUUID();
   const emails = ['postman', 'wrong', 'expired', 'changed', 'concurrent', 'provider', 'email-login', 'email-login-postman', 'provider-extra'].map((label) => `${label}-${token}@example.test`);
-  const pendingEmails = emails.filter((_, index) => index !== 6 && index !== 7);
+  // Only seed verification fixtures here. Login and provider-failure users are inserted separately.
+  const pendingEmails = emails.slice(0, 6);
   const recoveryEmail = `recovery-${token}@example.test`;
   const sent = [];
   let providerFails = false;
@@ -65,7 +66,10 @@ test('REN2-22/23/129 OTP verification, email sign-in, and account recovery HTTP/
       `INSERT INTO identity.users (email, state) SELECT contact.email, 'pending_verification' FROM unnest($1::text[]) AS contact(email) RETURNING id, email`,
       [pendingEmails],
     );
-    userIds = seeded.rows.map((row) => row.id);
+    // PostgreSQL RETURNING does not promise the input array order.
+    const seededIdsByEmail = new Map(seeded.rows.map((row) => [row.email, row.id]));
+    userIds = pendingEmails.map((email) => seededIdsByEmail.get(email));
+    assert.ok(userIds.every(Boolean), 'each verification fixture must have its own seeded identity');
     const recoverySeed = await pool.query(
       `INSERT INTO identity.users (email, state, email_verified_at) VALUES ($1, 'active', now()) RETURNING id`,
       [recoveryEmail],
@@ -320,7 +324,12 @@ test('REN2-22/23/129 OTP verification, email sign-in, and account recovery HTTP/
     assert.deepEqual(Object.keys(await unknownResponse.json()).sort(), ['challengeId', 'status']);
     assert.equal(sent.length, unknownSentBefore, 'unknown identity must not cause provider delivery');
 
-    const wrongPurposeId = await issue(emails[1]);
+    // The preceding verification/replacement race can leave emails[1] verified.
+    // Use a separate pending identity so both legal race outcomes remain testable.
+    const wrongPurposeEmail = `wrong-purpose-${token}@example.test`;
+    const wrongPurposeUser = await pool.query("INSERT INTO identity.users (email,state) VALUES ($1,'pending_verification') RETURNING id", [wrongPurposeEmail]);
+    userIds.push(wrongPurposeUser.rows[0].id);
+    const wrongPurposeId = await issue(wrongPurposeEmail);
     assert.equal((await verify(wrongPurposeId, '123456', 'phone_verification')).status, 401);
     assert.equal((await verify(wrongPurposeId)).status, 200, 'wrong purpose must not consume the valid challenge');
 
