@@ -267,6 +267,7 @@ function compareOperationContracts(expected, actual, expectedSpec, actualSpec, e
 
 function isW2Route(path, operation, candidateIds) {
   if (candidateIds.has(operation.operationId)) return true;
+  if (operation['x-renivet-implementation-wave'] === 'W3') return false;
   if (operation['x-renivet-implementation-wave'] === 'W1') return false;
   if ((operation.tags ?? []).some((tag) => W2_TAGS.has(tag))) return true;
   return /^\/api\/v1\/(?:brands|admin)\//.test(path);
