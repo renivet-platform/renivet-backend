@@ -375,8 +375,25 @@ jobs:
       - name: Verify REN2-118 synthetic review queues against disposable PostgreSQL only
         env:
           RENIVET_ALLOW_DISPOSABLE_SEED: '1'
-          RENIVET_TEST_DATABASE_URL: postgresql://renivet_ci:ci_disposable_only@127.0.0.1:5432/renivet_ci
+          RENIVET_TEST_DATABASE_URL: postgresql://renivet_ci:ci_disposable_only@127.0.0.1:15437/renivet_ren2_117_parity
         run: |
+          set -euo pipefail
+          container="renivet-ren2-117-ci-parity-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker run -d --name "$container" \
+            -p 127.0.0.1:15437:5432 \
+            -e POSTGRES_DB=renivet_ren2_117_parity \
+            -e POSTGRES_USER=renivet_ci \
+            -e POSTGRES_PASSWORD=ci_disposable_only postgres:16-alpine
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 30); do
+            if docker exec "$container" pg_isready -h 127.0.0.1 -U renivet_ci -d renivet_ren2_117_parity; then
+              break
+            fi
+            sleep 1
+          done
+          docker exec "$container" pg_isready -h 127.0.0.1 -U renivet_ci -d renivet_ren2_117_parity
+          DATABASE_URL="$RENIVET_TEST_DATABASE_URL" npx --no-install drizzle-kit migrate --config=./drizzle.config.ts
+          export RENIVET_DISPOSABLE_TEST_PASSPHRASE="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("base64url"))')"
           node scripts/seed-ren2-117-disposable-reviews.cjs
           node scripts/seed-ren2-117-disposable-reviews.cjs
   docker:
