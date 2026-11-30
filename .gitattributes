@@ -1,0 +1,2 @@
+﻿# Preserve the byte-for-byte checksum of the versioned W3 candidate handoff.
+openapi/w3-candidate-source-v1.0.yaml -text
