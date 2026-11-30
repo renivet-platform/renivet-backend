@@ -268,6 +268,29 @@ test('REN2-22/23/129 OTP verification, email sign-in, and account recovery HTTP/
     });
     assert.equal(unknownEmailVerify.status, 401, 'neutral unknown-email response cannot create a session');
 
+    // Independent synthetic IPs avoid interfering with HTTP rate-limit scenarios below.
+    for (const [label, state, verified, clientIp] of [['unverified-login', 'active', false, '198.51.100.11'], ['suspended-login', 'suspended', true, '198.51.100.12']]) {
+      const address = `${label}-${token}@example.test`;
+      const account = await pool.query('INSERT INTO identity.users (email, state, email_verified_at) VALUES ($1, $2, CASE WHEN $3::boolean THEN now() ELSE NULL END) RETURNING id', [address, state, verified]);
+      userIds.push(account.rows[0].id);
+      const before = sent.length;
+      const challenge = await challengeService.issue({ channel: 'email', purpose: 'email_login', destination: address }, clientIp);
+      assert.equal(sent.length, before, `${label} must not receive an OTP`);
+      await assert.rejects(challengeService.verify({ challengeId: challenge.challengeId, purpose: 'email_login', code: '123456' }, clientIp), error => error.status === 401);
+    }
+
+    // Two attempts to consume one email-login proof must create at most one session.
+    const raceAddress = `email-login-race-${token}@example.test`;
+    const raceAccount = await pool.query("INSERT INTO identity.users (email, state, email_verified_at) VALUES ($1, 'active', now()) RETURNING id", [raceAddress]);
+    userIds.push(raceAccount.rows[0].id);
+    const raceIp = '198.51.100.13';
+    const raceChallenge = await challengeService.issue({ channel: 'email', purpose: 'email_login', destination: raceAddress }, raceIp);
+    const race = await Promise.allSettled([1, 2].map(() => challengeService.verify({ challengeId: raceChallenge.challengeId, purpose: 'email_login', code: '123456' }, raceIp)));
+    assert.equal(race.filter(result => result.status === 'fulfilled').length, 1, 'exactly one email-login proof consumption succeeds');
+    assert.ok(race.filter(result => result.status === 'rejected').every(result => [401, 429].includes(result.reason.status)));
+    const raceSessions = await pool.query('SELECT count(*)::int AS count FROM identity.user_sessions WHERE user_id = $1', [raceAccount.rows[0].id]);
+    assert.equal(raceSessions.rows[0].count, 1, 'concurrent email proof cannot create duplicate sessions');
+
     async function issue(email) {
       const response = await fetch(`${base}/auth/challenges`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
