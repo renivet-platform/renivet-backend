@@ -129,7 +129,7 @@ test('REN2-26 brand membership, role scopes and permanent audit enforce their da
       FROM access.roles AS r
       LEFT JOIN access.role_permissions AS rp ON rp.role_id = r.id
       LEFT JOIN access.permissions AS p ON p.id = rp.permission_id
-      WHERE r.role_code IN ('renivet_admin', 'renivet_support', 'brand_owner', 'brand_staff')
+      WHERE r.role_code IN ('renivet_admin', 'renivet_support', 'brand_owner', 'brand_staff', 'content_manager')
       GROUP BY r.role_code, r.scope_kind
       ORDER BY r.role_code
     `);
@@ -160,12 +160,29 @@ test('REN2-26 brand membership, role scopes and permanent audit enforce their da
         ],
       },
       brand_staff: { scope: 'brand', permissions: ['brand_membership.read_self'] },
+      content_manager: {
+        scope: 'global',
+        permissions: [
+          'campaign.archive',
+          'campaign.create',
+          'campaign.publish',
+          'campaign.unpublish',
+          'campaign.update',
+          'campaign.view',
+        ],
+      },
       renivet_admin: {
         scope: 'global',
         permissions: [
           'access_audit.read',
           'brand_membership.manage',
           'brand_membership.review',
+          'campaign.archive',
+          'campaign.create',
+          'campaign.publish',
+          'campaign.unpublish',
+          'campaign.update',
+          'campaign.view',
           'inventory.adjust.approve',
           'inventory.read',
           'staff_access.manage',
@@ -176,13 +193,13 @@ test('REN2-26 brand membership, role scopes and permanent audit enforce their da
         scope: 'global',
         permissions: ['account_status.read', 'brand_status.read'],
       },
-    }, 'The reviewed role matrix includes audited owner upload permissions without expanding staff or global media access');
+    }, 'The reviewed role matrix includes REN2-146 campaign grants only for the global admin and content manager, without expanding brand staff, support or private media access');
 
     const assignedSeededRoleCount = await client.query(`
       SELECT count(*)::integer AS count
       FROM access.role_assignments AS assignment
       INNER JOIN access.roles AS role ON role.id = assignment.role_id
-      WHERE role.role_code IN ('renivet_admin', 'renivet_support', 'brand_owner', 'brand_staff')
+      WHERE role.role_code IN ('renivet_admin', 'renivet_support', 'brand_owner', 'brand_staff', 'content_manager')
     `);
     assert.equal(assignedSeededRoleCount.rows[0].count, 0, 'Seeded role definitions must not grant any user access');
 
