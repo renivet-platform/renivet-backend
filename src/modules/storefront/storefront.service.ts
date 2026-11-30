@@ -90,7 +90,7 @@ export class StorefrontService {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
-      const consent = await client.query(`SELECT 1 FROM commerce.customer_privacy_consents WHERE user_id=$1 AND personalization_state='GRANTED'`, [userId]);
+      const consent = await client.query(`SELECT 1 FROM commerce.customer_privacy_consents WHERE user_id=$1 AND personalization_state='GRANTED' FOR UPDATE`, [userId]);
       if (!consent.rows[0]) { await client.query('COMMIT'); return { collected: false }; }
       const product = await client.query(`SELECT 1 FROM catalogue.products p JOIN brands.brands b ON b.id=p.brand_id AND b.onboarding_state='approved' JOIN catalogue.categories c ON c.id=p.category_id AND c.active WHERE p.id=$1 AND p.publication_state='PUBLISHED'`, [productId]);
       if (!product.rows[0]) throw new NotFoundException({ code: 'PRODUCT_NOT_FOUND', message: 'The product is not available.' });
@@ -106,7 +106,7 @@ export class StorefrontService {
     const client = await this.requirePool().connect();
     try {
       await client.query('BEGIN');
-      const consent = await client.query(`SELECT 1 FROM commerce.customer_privacy_consents WHERE user_id=$1 AND personalization_state='GRANTED'`, [userId]);
+      const consent = await client.query(`SELECT 1 FROM commerce.customer_privacy_consents WHERE user_id=$1 AND personalization_state='GRANTED' FOR UPDATE`, [userId]);
       if (!consent.rows[0]) { await client.query('COMMIT'); return { collected: false }; }
       await client.query(`INSERT INTO commerce.customer_recent_searches(user_id,query,searched_at) VALUES($1,$2,now())`, [userId, query]);
       await this.pruneWithClient(client, userId);

@@ -169,6 +169,10 @@ test('REN2-26 brand membership, role scopes and permanent audit enforce their da
           'campaign.unpublish',
           'campaign.update',
           'campaign.view',
+          'policy.create',
+          'policy.preview',
+          'policy.update',
+          'policy.view',
         ],
       },
       renivet_admin: {
@@ -185,6 +189,13 @@ test('REN2-26 brand membership, role scopes and permanent audit enforce their da
           'campaign.view',
           'inventory.adjust.approve',
           'inventory.read',
+          'policy.approve',
+          'policy.archive',
+          'policy.create',
+          'policy.preview',
+          'policy.publish',
+          'policy.update',
+          'policy.view',
           'staff_access.manage',
           'taxonomy.manage',
         ],
@@ -193,7 +204,7 @@ test('REN2-26 brand membership, role scopes and permanent audit enforce their da
         scope: 'global',
         permissions: ['account_status.read', 'brand_status.read'],
       },
-    }, 'The reviewed role matrix includes REN2-146 campaign grants only for the global admin and content manager, without expanding brand staff, support or private media access');
+    }, 'The reviewed role matrix includes REN2-146 campaign and REN2-147 policy grants, with policy approval, publication and archival reserved for global admin; no expansion of brand staff, support or private media access');
 
     const assignedSeededRoleCount = await client.query(`
       SELECT count(*)::integer AS count
