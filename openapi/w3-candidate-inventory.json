@@ -193,5 +193,10 @@
       "path": "/api/v1/admin/campaigns/{campaignId}"
     }
   ],
-  "approvedLiveOperations": []
+  "approvedLiveOperations": [
+    { "operationId": "getHome", "method": "GET", "path": "/api/v1/storefront/home", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/task/REN2-146-campaigns" },
+    { "operationId": "listCampaigns", "method": "GET", "path": "/api/v1/admin/campaigns", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/task/REN2-146-campaigns" },
+    { "operationId": "createCampaign", "method": "POST", "path": "/api/v1/admin/campaigns", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/task/REN2-146-campaigns" },
+    { "operationId": "updateCampaign", "method": "PATCH", "path": "/api/v1/admin/campaigns/{campaignId}", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/task/REN2-146-campaigns" }
+  ]
 }

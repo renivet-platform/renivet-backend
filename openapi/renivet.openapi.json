@@ -12294,6 +12294,358 @@
         },
         "x-renivet-permission": "imports.write"
       }
+    },
+    "/api/v1/storefront/home": {
+      "get": {
+        "operationId": "getHome",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Read currently eligible public campaigns",
+        "tags": [
+          "Campaigns"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      }
+    },
+    "/api/v1/storefront/campaigns/{campaignId}/image": {
+      "get": {
+        "operationId": "CampaignController_image",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Campaigns"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      }
+    },
+    "/api/v1/admin/campaigns": {
+      "get": {
+        "operationId": "listCampaigns",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "List campaign drafts and published campaigns",
+        "tags": [
+          "Campaigns"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-permission": "campaign.view"
+      },
+      "post": {
+        "operationId": "createCampaign",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Create a campaign draft",
+        "tags": [
+          "Campaigns"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-mfa-enforcement": {
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
+        },
+        "x-renivet-permission": "campaign.create"
+      }
+    },
+    "/api/v1/admin/campaigns/media": {
+      "post": {
+        "operationId": "CampaignController_upload",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "dataBase64",
+                  "rightsAttested"
+                ],
+                "properties": {
+                  "dataBase64": {
+                    "type": "string"
+                  },
+                  "rightsAttested": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "tags": [
+          "Campaigns"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-mfa-enforcement": {
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
+        }
+      }
+    },
+    "/api/v1/admin/campaigns/{campaignId}": {
+      "patch": {
+        "operationId": "updateCampaign",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "required": true,
+            "in": "header",
+            "description": "Expected campaign row version.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Update a campaign draft with compare-and-swap",
+        "tags": [
+          "Campaigns"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-mfa-enforcement": {
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
+        },
+        "x-renivet-permission": "campaign.update"
+      }
+    },
+    "/api/v1/admin/campaigns/{campaignId}/publish": {
+      "post": {
+        "operationId": "CampaignController_publish",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "tags": [
+          "Campaigns"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-mfa-enforcement": {
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
+        }
+      }
+    },
+    "/api/v1/admin/campaigns/{campaignId}/unpublish": {
+      "post": {
+        "operationId": "CampaignController_unpublish",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "tags": [
+          "Campaigns"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-mfa-enforcement": {
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
+        }
+      }
+    },
+    "/api/v1/admin/campaigns/{campaignId}/archive": {
+      "post": {
+        "operationId": "CampaignController_archive",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "tags": [
+          "Campaigns"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-mfa-enforcement": {
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
+        }
+      }
     }
   },
   "info": {

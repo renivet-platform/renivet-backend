@@ -230,6 +230,161 @@
       "response": []
     },
     {
+      "name": "listCampaigns",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/campaigns",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "campaigns"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/campaigns. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "createCampaign",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/campaigns",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "campaigns"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/campaigns. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "CampaignController_upload",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/campaigns/media",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "campaigns",
+            "media"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/campaigns/media. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "updateCampaign",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/campaigns/{{campaignId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "campaigns",
+            "{{campaignId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: PATCH /api/v1/admin/campaigns/{campaignId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "CampaignController_archive",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/campaigns/{{campaignId}}/archive",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "campaigns",
+            "{{campaignId}}",
+            "archive"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/campaigns/{campaignId}/archive. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "CampaignController_publish",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/campaigns/{{campaignId}}/publish",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "campaigns",
+            "{{campaignId}}",
+            "publish"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/campaigns/{campaignId}/publish. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "CampaignController_unpublish",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/campaigns/{{campaignId}}/unpublish",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "campaigns",
+            "{{campaignId}}",
+            "unpublish"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/campaigns/{campaignId}/unpublish. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
       "name": "listAdminTaxonomyCategories",
       "request": {
         "method": "GET",
@@ -1747,6 +1902,50 @@
           ]
         },
         "description": "Generated from implemented OpenAPI: GET /api/v1/health. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "CampaignController_image",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/storefront/campaigns/{{campaignId}}/image",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "storefront",
+            "campaigns",
+            "{{campaignId}}",
+            "image"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/storefront/campaigns/{campaignId}/image. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getHome",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/storefront/home",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "storefront",
+            "home"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/storefront/home. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
       },
       "response": []
     }

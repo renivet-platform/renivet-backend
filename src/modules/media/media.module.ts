@@ -56,5 +56,6 @@ import { SpacesMediaStorage } from './spaces-media-storage';
       inject: [Reflector, SessionService, MfaService, ConfigService],
     },
   ],
+  exports: [MEDIA_SCANNER],
 })
 export class MediaModule {}

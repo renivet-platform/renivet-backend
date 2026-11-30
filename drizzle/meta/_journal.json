@@ -372,6 +372,13 @@
       "when": 1795480000000,
       "tag": "0052_brand_application_checker_attestations",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796040000000,
+      "tag": "0053_ren2_146_campaigns",
+      "breakpoints": true
     }
   ]
 }
