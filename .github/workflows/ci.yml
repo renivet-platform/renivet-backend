@@ -77,6 +77,10 @@ jobs:
         env:
           DATABASE_URL: postgresql://renivet_ci:ci_disposable_only@127.0.0.1:5432/renivet_ci
         run: npx --no-install drizzle-kit migrate --config=./drizzle.config.ts
+      - name: Verify REN2-176 W3 physical invariants and recovery
+        env:
+          REN2_176_DATABASE_URL: postgresql://renivet_ci:ci_disposable_only@127.0.0.1:5432/renivet_ci
+        run: node --test tests/w3/ren2-176-schema.integration.test.cjs
       - name: Verify REN2-20 identity schema constraints and secret handling
         env:
           RENIVET_TEST_DATABASE_URL: postgresql://renivet_ci:ci_disposable_only@127.0.0.1:5432/renivet_ci
