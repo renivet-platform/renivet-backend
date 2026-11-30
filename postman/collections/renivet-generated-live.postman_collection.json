@@ -504,6 +504,162 @@
       "response": []
     },
     {
+      "name": "listPolicyDrafts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/policies",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "policies"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/policies. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "createPolicyDraft",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/policies",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "policies"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/policies. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "updatePolicyDraft",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/policies/{{policyId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "policies",
+            "{{policyId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: PATCH /api/v1/admin/policies/{policyId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "approvePolicy",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/policies/{{policyId}}/approve",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "policies",
+            "{{policyId}}",
+            "approve"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/policies/{policyId}/approve. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "archivePolicy",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/policies/{{policyId}}/archive",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "policies",
+            "{{policyId}}",
+            "archive"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/policies/{policyId}/archive. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "previewPolicyDraft",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/policies/{{policyId}}/preview",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "policies",
+            "{{policyId}}",
+            "preview"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/policies/{policyId}/preview. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "publishPolicy",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/policies/{{policyId}}/publish",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "policies",
+            "{{policyId}}",
+            "publish"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/policies/{policyId}/publish. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
       "name": "listAdminReviewCatalogue",
       "request": {
         "method": "GET",
@@ -1946,6 +2102,156 @@
           ]
         },
         "description": "Generated from implemented OpenAPI: GET /api/v1/storefront/home. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getPersonalization",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/storefront/personalization",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "storefront",
+            "personalization"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/storefront/personalization. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "withdrawPersonalizationConsent",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/storefront/personalization",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "storefront",
+            "personalization"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: DELETE /api/v1/storefront/personalization. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "setPersonalizationConsent",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/storefront/personalization/consent",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "storefront",
+            "personalization",
+            "consent"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/storefront/personalization/consent. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listPolicies",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/storefront/policies",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "storefront",
+            "policies"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/storefront/policies. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "clearRecentHistory",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/storefront/recent",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "storefront",
+            "recent"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: DELETE /api/v1/storefront/recent. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "recordRecentSearch",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/storefront/recent/searches",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "storefront",
+            "recent",
+            "searches"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/storefront/recent/searches. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "recordRecentView",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/storefront/recent/views",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "storefront",
+            "recent",
+            "views"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/storefront/recent/views. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
       },
       "response": []
     }

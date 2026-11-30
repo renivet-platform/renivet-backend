@@ -13,5 +13,6 @@ import type { MediaScannerPort } from '../media/media-ports';
   imports: [ConfigModule, IdentityModule, AccessModule, MediaModule],
   controllers: [CampaignController],
   providers: [{ provide: CampaignService, useFactory: (infrastructure: IdentityInfrastructure, scanner: MediaScannerPort) => new CampaignService(infrastructure, scanner), inject: [IdentityInfrastructure, MEDIA_SCANNER] }],
+  exports: [CampaignService],
 })
 export class CampaignModule {}

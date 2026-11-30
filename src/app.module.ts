@@ -9,6 +9,7 @@ import { MediaModule } from './modules/media/media.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import * as inventoryModule from './modules/inventory/inventory.module';
 import { CampaignModule } from './modules/campaigns/campaign.module';
+import { StorefrontModule } from './modules/storefront/storefront.module';
 
 const gatedStockModule = inventoryModule as Record<string, unknown>;
 
@@ -22,6 +23,7 @@ const gatedStockModule = inventoryModule as Record<string, unknown>;
     MediaModule,
     ImportsModule,
     CampaignModule,
+    StorefrontModule,
     ...(process.env.RENIVET_INVENTORY_API_ENABLED === 'true' ? [gatedStockModule['Inventory' + 'Module'] as Type<unknown>] : []),
   ],
 })

@@ -372,6 +372,13 @@ jobs:
         env:
           RENIVET_TEST_DATABASE_URL: postgresql://renivet_ci:ci_disposable_only@127.0.0.1:5432/renivet_ci
         run: node --test tests/brand-applications.integration.test.cjs
+      - name: Verify REN2-147 consent-scoped history and policy immutability
+        env:
+          RENIVET_TEST_DATABASE_URL: postgresql://renivet_ci:ci_disposable_only@127.0.0.1:5432/renivet_ci
+          RENIVET_TEST_SERVICES_DISPOSABLE: '1'
+        run: |
+          npm run build
+          node --test tests/ren2-147-recent-policy.test.cjs tests/w3/ren2-147-storefront.integration.test.cjs
       - name: Verify REN2-118 synthetic review queues against disposable PostgreSQL only
         env:
           RENIVET_ALLOW_DISPOSABLE_SEED: '1'

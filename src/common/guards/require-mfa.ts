@@ -16,7 +16,7 @@ import { ApiExtension } from '@nestjs/swagger';
 import { MfaService } from '../../modules/identity/mfa.service';
 import { readSessionToken, SessionService } from '../../modules/identity/session.service';
 
-export type PrivilegedAction = 'brand.manage' | 'brand_membership.review' | 'staff.manage' | 'finance.evidence.manage' | 'taxonomy.manage' | 'taxonomy.approve' | 'pricing.approve' | 'catalog.review' | 'catalog.publish' | 'catalog.restrict' | 'media.write' | 'imports.write' | 'imports.confirm' | 'inventory.adjust.approve' | 'campaign.create' | 'campaign.update' | 'campaign.publish' | 'campaign.unpublish' | 'campaign.archive';
+export type PrivilegedAction = 'brand.manage' | 'brand_membership.review' | 'staff.manage' | 'finance.evidence.manage' | 'taxonomy.manage' | 'taxonomy.approve' | 'pricing.approve' | 'catalog.review' | 'catalog.publish' | 'catalog.restrict' | 'media.write' | 'imports.write' | 'imports.confirm' | 'inventory.adjust.approve' | 'campaign.create' | 'campaign.update' | 'campaign.publish' | 'campaign.unpublish' | 'campaign.archive' | 'policy.create' | 'policy.update' | 'policy.approve' | 'policy.publish' | 'policy.archive';
 export type MfaEnforcementMode = 'enforced' | 'deferred';
 export const REQUIRE_MFA_ACTION = 'renivet:require-mfa-action';
 export const MFA_STEP_UP_MAX_AGE_SECONDS = 300;
@@ -68,7 +68,7 @@ export class MfaGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const action = this.reflector.get<PrivilegedAction>(REQUIRE_MFA_ACTION, context.getHandler())
       ?? this.reflector.get<PrivilegedAction>(REQUIRE_MFA_ACTION, context.getClass());
-    if (!action || !['brand.manage', 'brand_membership.review', 'staff.manage', 'finance.evidence.manage', 'taxonomy.manage', 'taxonomy.approve', 'pricing.approve', 'catalog.review', 'catalog.publish', 'catalog.restrict', 'media.write', 'imports.write', 'imports.confirm', 'inventory.adjust.approve', 'campaign.create', 'campaign.update', 'campaign.publish', 'campaign.unpublish', 'campaign.archive'].includes(action)) {
+    if (!action || !['brand.manage', 'brand_membership.review', 'staff.manage', 'finance.evidence.manage', 'taxonomy.manage', 'taxonomy.approve', 'pricing.approve', 'catalog.review', 'catalog.publish', 'catalog.restrict', 'media.write', 'imports.write', 'imports.confirm', 'inventory.adjust.approve', 'campaign.create', 'campaign.update', 'campaign.publish', 'campaign.unpublish', 'campaign.archive', 'policy.create', 'policy.update', 'policy.approve', 'policy.publish', 'policy.archive'].includes(action)) {
       throw new HttpException({ code: 'AUTH_POLICY_CONFIGURATION_ERROR', message: 'The operation could not be authorized.' }, 500);
     }
 
