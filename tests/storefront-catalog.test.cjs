@@ -20,7 +20,7 @@ test('public search validates bounded filters and same-SKU predicates', async ()
   assert.match(sql, /\$4::text IS NULL.*\$5::text IS NULL/s);
   assert.match(sql, /claim_state='VERIFIED'/);
   assert.match(sql, /ORDER BY p\.id,price_minor ASC/);
-  assert.match(sql, /SELECT \* FROM listing ORDER BY price_minor ASC/);
+  assert.match(sql, /SELECT \* FROM listing WHERE .*ORDER BY price_minor ASC/s);
 });
 
 test('catalogue outage fails closed and PDP rejects unavailable or malformed products', async () => {
@@ -48,4 +48,14 @@ test('PDP rejects malformed and foreign variants', async () => {
     return { rows: [] };
   });
   await assert.rejects(() => result.product(uuid, foreign), codeIs('VARIANT_NOT_BUYABLE'));
+});
+
+test('sort-aware cursors are opaque and bound to the selected sort', async () => {
+  const cursor = Buffer.from(JSON.stringify({ sort: 'price_asc', value: '1200', id: uuid }), 'utf8').toString('base64url');
+  let sql = ''; let values = [];
+  await service((statement, params) => { sql = statement; values = params; return { rows: [] }; }).search({ sort: 'price_asc', cursor });
+  assert.match(sql, /price_minor > \$9/);
+  assert.equal(values[8], '1200');
+  assert.equal(values[9], uuid);
+  await assert.rejects(() => service().search({ sort: 'title', cursor }), codeIs('SEARCH_CURSOR_INVALID'));
 });
