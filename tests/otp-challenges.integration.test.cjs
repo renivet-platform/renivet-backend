@@ -279,6 +279,17 @@ test('REN2-22/23/129 OTP verification, email sign-in, and account recovery HTTP/
       await assert.rejects(challengeService.verify({ challengeId: challenge.challengeId, purpose: 'email_login', code: '123456' }, clientIp), error => error.status === 401);
     }
 
+    // Recheck account state at consumption, not only when issuing the challenge.
+    const suspendedAfterIssueAddress = `suspended-after-issue-${token}@example.test`;
+    const suspendedAfterIssue = await pool.query("INSERT INTO identity.users (email, state, email_verified_at) VALUES ($1, 'active', now()) RETURNING id", [suspendedAfterIssueAddress]);
+    userIds.push(suspendedAfterIssue.rows[0].id);
+    const suspendedAfterIssueIp = '198.51.100.14';
+    const beforeSuspension = await challengeService.issue({ channel: 'email', purpose: 'email_login', destination: suspendedAfterIssueAddress }, suspendedAfterIssueIp);
+    await pool.query("UPDATE identity.users SET state = 'suspended' WHERE id = $1", [suspendedAfterIssue.rows[0].id]);
+    await assert.rejects(challengeService.verify({ challengeId: beforeSuspension.challengeId, purpose: 'email_login', code: '123456' }, suspendedAfterIssueIp), error => error.status === 401);
+    const suspendedSessions = await pool.query('SELECT count(*)::int AS count FROM identity.user_sessions WHERE user_id = $1', [suspendedAfterIssue.rows[0].id]);
+    assert.equal(suspendedSessions.rows[0].count, 0, 'suspension after issue must prevent session creation');
+
     // Two attempts to consume one email-login proof must create at most one session.
     const raceAddress = `email-login-race-${token}@example.test`;
     const raceAccount = await pool.query("INSERT INTO identity.users (email, state, email_verified_at) VALUES ($1, 'active', now()) RETURNING id", [raceAddress]);
