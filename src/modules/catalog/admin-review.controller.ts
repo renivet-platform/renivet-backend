@@ -1,7 +1,7 @@
-﻿import { Controller, Get, NotFoundException, Param, Query, Req, UseGuards } from '@nestjs/common';
-import { ApiCookieAuth, ApiExtension, ApiOkResponse, ApiOperation, ApiParam, ApiPropertyOptional, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+﻿import { BadRequestException, Controller, Get, NotFoundException, Param, Query, Req, UseGuards } from '@nestjs/common';
+import { ApiCookieAuth, ApiExtension, ApiOkResponse, ApiOperation, ApiParam, ApiProperty, ApiPropertyOptional, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { PlatformPermissionGuard, RequirePlatformAdminPermission } from '../access/platform-permission.guard';
-import { AdminReviewQueue, AdminReviewReadRepository } from './admin-review.repository';
+import { AdminReviewQueue, AdminReviewReadRepository, catalogueOrders, isCatalogueSort } from './admin-review.repository';
 
 interface ReviewRequest { platformPermission?: { userId: string; permission: string }; }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -51,6 +51,36 @@ class AdminReviewQueueResponseDto {
   @ApiPropertyOptional({ type: [AdminReviewItemDto] }) items!: AdminReviewItemDto[];
 }
 
+const catalogueStates = ['DRAFT', 'INCOMPLETE', 'PENDING_REVIEW', 'APPROVED', 'PUBLISHED', 'RE_REVIEW', 'REJECTED', 'RESTRICTED', 'ARCHIVED'] as const;
+
+class CatalogueReviewBrandDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty() name!: string;
+}
+class CatalogueReviewRowDto {
+  @ApiProperty({ format: 'uuid' }) productId!: string;
+  @ApiProperty() brandName!: string;
+  @ApiProperty() categoryLabel!: string;
+  @ApiProperty() title!: string;
+  @ApiProperty() styleCode!: string;
+  @ApiProperty({ enum: catalogueStates }) publicationState!: typeof catalogueStates[number];
+  @ApiProperty({ type: String, format: 'uuid', nullable: true }) revisionId!: string | null;
+  @ApiProperty({ type: 'integer' }) skuCount!: number;
+  @ApiProperty({ type: 'integer', nullable: true }) available!: number | null;
+}
+class CatalogueReviewSummaryDto {
+  @ApiProperty({ type: 'integer' }) products!: number;
+  @ApiProperty({ type: 'integer' }) published!: number;
+  @ApiProperty({ type: 'integer' }) pending!: number;
+  @ApiProperty({ type: 'integer' }) draft!: number;
+}
+class CatalogueReviewResponseDto {
+  @ApiProperty({ type: [CatalogueReviewRowDto] }) items!: CatalogueReviewRowDto[];
+  @ApiProperty({ type: [CatalogueReviewBrandDto] }) brands!: CatalogueReviewBrandDto[];
+  @ApiProperty({ type: CatalogueReviewSummaryDto }) summary!: CatalogueReviewSummaryDto;
+  @ApiProperty({ type: 'integer' }) total!: number;
+}
+
 @ApiTags('Admin Review')
 @ApiCookieAuth('renivetSession')
 @Controller('admin/reviews')
@@ -75,6 +105,34 @@ export class AdminReviewController {
   @ApiOkResponse({ type: AdminReviewQueueResponseDto })
   @ApiQuery({ name: 'limit', required: false, type: 'integer', minimum: 1, maximum: 100, default: 50 })
   quality(@Query('limit') limit: string | undefined, @Req() request: ReviewRequest) { return this.reviews.list('quality', this.actor(request), this.limit(limit)); }
+
+  @Get('catalogue')
+  @RequirePlatformAdminPermission('catalog.review')
+  @ApiExtension('x-renivet-permission','catalog.review')
+  @ApiExtension('x-renivet-implementation-wave', 'W1')
+  @ApiOperation({ operationId: 'listAdminReviewCatalogue', summary: 'List authorised catalogue products, review status and counts' })
+  @ApiOkResponse({ type: CatalogueReviewResponseDto })
+  @ApiQuery({ name: 'search', required: false, type: String, maxLength: 160 })
+  @ApiQuery({ name: 'status', required: false, enum: catalogueStates })
+  @ApiQuery({ name: 'brandId', required: false, type: String, format: 'uuid' })
+  @ApiQuery({ name: 'sort', required: false, enum: catalogueOrders })
+  @ApiQuery({ name: 'limit', required: false, type: 'integer', minimum: 1, maximum: 100 })
+  @ApiQuery({ name: 'offset', required: false, type: 'integer', minimum: 0, maximum: 1000000 })
+  catalogue(@Query() input: Record<string, unknown>, @Req() request: ReviewRequest) {
+    const { search = '', status = '', brandId, sort = 'newest', limit = '25', offset = '0' } = input;
+    const invalid = () => new BadRequestException({ code: 'ADMIN_REVIEW_QUERY_INVALID', message: 'The catalogue query is invalid.' });
+    if (typeof search !== 'string' || search.length > 160
+      || typeof status !== 'string' || (status !== '' && !catalogueStates.some(state => state === status))
+      || (brandId !== undefined && (typeof brandId !== 'string' || !UUID.test(brandId)))
+      || !isCatalogueSort(sort)
+      || typeof limit !== 'string' || !/^\d{1,3}$/.test(limit) || Number(limit) < 1 || Number(limit) > 100
+      || typeof offset !== 'string' || !/^\d{1,7}$/.test(offset) || Number(offset) > 1000000) {
+      throw invalid();
+    }
+    return this.reviews.catalogue(this.actor(request), {
+      search: search.trim(), status, brandId: brandId ?? null, sort, limit: Number(limit), offset: Number(offset),
+    });
+  }
 
   @Get('pricing')
   @RequirePlatformAdminPermission('pricing.approve')

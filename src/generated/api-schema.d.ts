@@ -486,6 +486,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reviews/catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List authorised catalogue products, review status and counts */
+        get: operations["listAdminReviewCatalogue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reviews/pricing": {
         parameters: {
             query?: never;
@@ -1568,6 +1585,37 @@ export interface components {
         };
         AdminReviewQueueResponseDto: {
             items?: components["schemas"]["AdminReviewItemDto"][];
+        };
+        CatalogueReviewRowDto: {
+            /** Format: uuid */
+            productId: string;
+            brandName: string;
+            categoryLabel: string;
+            title: string;
+            styleCode: string;
+            /** @enum {string} */
+            publicationState: "DRAFT" | "INCOMPLETE" | "PENDING_REVIEW" | "APPROVED" | "PUBLISHED" | "RE_REVIEW" | "REJECTED" | "RESTRICTED" | "ARCHIVED";
+            /** Format: uuid */
+            revisionId: string | null;
+            skuCount: number;
+            available: number | null;
+        };
+        CatalogueReviewBrandDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        CatalogueReviewSummaryDto: {
+            products: number;
+            published: number;
+            pending: number;
+            draft: number;
+        };
+        CatalogueReviewResponseDto: {
+            items: components["schemas"]["CatalogueReviewRowDto"][];
+            brands: components["schemas"]["CatalogueReviewBrandDto"][];
+            summary: components["schemas"]["CatalogueReviewSummaryDto"];
+            total: number;
         };
         TaxonomyActionReceiptDto: {
             /** Format: uuid */
@@ -2911,6 +2959,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminReviewQueueResponseDto"];
+                };
+            };
+        };
+    };
+    listAdminReviewCatalogue: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+                sort?: "newest" | "name" | "name-desc" | "brand" | "brand-desc" | "category" | "category-desc" | "status" | "status-desc" | "skus" | "skus-desc" | "available" | "available-desc";
+                brandId?: string;
+                status?: "DRAFT" | "INCOMPLETE" | "PENDING_REVIEW" | "APPROVED" | "PUBLISHED" | "RE_REVIEW" | "REJECTED" | "RESTRICTED" | "ARCHIVED";
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogueReviewResponseDto"];
                 };
             };
         };
