@@ -13160,6 +13160,48 @@
             "schema": {}
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "sustainability",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "maxPrice",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "minPrice",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "color",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "colour",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
             "name": "brandId",
             "required": false,
             "in": "query",
@@ -13198,6 +13240,15 @@
             "name": "productId",
             "required": true,
             "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "variantId",
+            "required": false,
+            "in": "query",
             "schema": {
               "format": "uuid",
               "type": "string"

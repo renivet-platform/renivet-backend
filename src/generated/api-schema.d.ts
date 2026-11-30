@@ -8714,6 +8714,13 @@ export interface operations {
             query?: {
                 cursor?: unknown;
                 limit?: unknown;
+                sort?: unknown;
+                sustainability?: unknown;
+                maxPrice?: unknown;
+                minPrice?: unknown;
+                color?: unknown;
+                colour?: unknown;
+                size?: unknown;
                 brandId?: unknown;
                 categoryId?: unknown;
                 q?: unknown;
@@ -8734,7 +8741,9 @@ export interface operations {
     };
     getProduct: {
         parameters: {
-            query?: never;
+            query?: {
+                variantId?: string;
+            };
             header?: never;
             path: {
                 productId: string;
