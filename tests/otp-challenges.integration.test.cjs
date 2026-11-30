@@ -38,6 +38,7 @@ test('REN2-22/23/129 OTP verification, email sign-in, and account recovery HTTP/
   const redis = new Redis(redisUrl, { maxRetriesPerRequest: 1, connectTimeout: 1_000 });
   const token = randomUUID();
   const emails = ['postman', 'wrong', 'expired', 'changed', 'concurrent', 'provider', 'email-login', 'email-login-postman', 'provider-extra'].map((label) => `${label}-${token}@example.test`);
+  const pendingEmails = emails.filter((_, index) => index !== 6 && index !== 7);
   const recoveryEmail = `recovery-${token}@example.test`;
   const sent = [];
   let providerFails = false;
@@ -62,7 +63,7 @@ test('REN2-22/23/129 OTP verification, email sign-in, and account recovery HTTP/
     await redis.ping();
     const seeded = await pool.query(
       `INSERT INTO identity.users (email, state) SELECT contact.email, 'pending_verification' FROM unnest($1::text[]) AS contact(email) RETURNING id, email`,
-      [emails],
+      [pendingEmails],
     );
     userIds = seeded.rows.map((row) => row.id);
     const recoverySeed = await pool.query(
