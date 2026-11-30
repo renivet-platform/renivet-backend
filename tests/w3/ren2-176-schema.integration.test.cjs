@@ -10,7 +10,12 @@ const correctivePath = require('node:path').resolve(__dirname, '../../drizzle/00
 
 test('REN2-176 physical schema, corrective invariants, concurrency and recovery', async () => {
   assert.ok(url, 'REN2-176_DATABASE_URL/W3_URL must point to disposable PostgreSQL');
-  assert.match(url, /127\.0\.0\.1|localhost/, 'REN2-176 must use disposable loopback PostgreSQL');
+  const parsed = new URL(url);
+  assert.equal(parsed.protocol, 'postgresql:', 'REN2-176 must use PostgreSQL');
+  assert.ok(['127.0.0.1', 'localhost', '::1'].includes(parsed.hostname), 'REN2-176 must use a loopback host');
+  assert.ok(Number.isInteger(Number(parsed.port)) && Number(parsed.port) > 0 && Number(parsed.port) <= 65535, 'REN2-176 must use an explicit TCP port');
+  assert.equal(decodeURIComponent(parsed.pathname), '/renivet_ci', 'REN2-176 must use the synthetic renivet_ci database');
+  assert.equal(decodeURIComponent(parsed.username), 'renivet_ci', 'REN2-176 must use the disposable database role');
   const schema = `commerce_ren2_176_${crypto.randomBytes(5).toString('hex')}`;
   const source = `${fs.readFileSync(migrationPath, 'utf8')}\n${fs.readFileSync(correctivePath, 'utf8')}`;
   const sql = source.replace(/\bcommerce\b/g, schema);
