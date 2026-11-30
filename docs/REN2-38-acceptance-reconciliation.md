@@ -1,0 +1,12 @@
+# REN2-38 acceptance reconciliation
+
+Engineering OS PR #31 and backend PR #138 are merged. They establish an owner-reviewed proposed money ADR/data dictionary and isolated exact arithmetic helpers with deterministic fixtures. They do not implement checkout, provider integration, a persistent ledger or financial migrations. This corrective PR rejects non-string parser inputs before JavaScript coercion.
+
+| Criterion | Evidence and boundary | Scope clarification needed |
+| --- | --- | --- |
+| AC-01: ADR, data dictionary, legacy decimal field mapping | ADR defines INR paise and maps available candidate concepts. The original illustrative legacy SQL is unavailable; exact field-by-field mapping is an unresolved source gap. | Owner to determine whether a documented gap is sufficient for REN2-38 completion or whether exact source-based mapping remains required. Do not invent fields. |
+| AC-02: exact conversion, rounding and overflow | Exact string conversion, bounded BIGINT and largest-remainder fixture exist; tax calculation and rounding order remain subject to approved policy. | Clarify whether the generic allocation policy and explicit deferred tax rounding satisfy this criterion before financial policy approval. |
+| AC-03: parent/seller totals, refund limits and negative ledger tests | Isolated fixtures check allocation conservation, refund bounds and journal balance. They do not prove persistence, transactional concurrency or actual order/ledger flows. | Owner to decide whether foundation-level fixtures suffice for this issue or whether integrated persistent enforcement is required; implementation belongs to downstream order/finance work. |
+| AC-04: final W3/W4 Drizzle fields and provider adapter contract conform before migration | Candidate data dictionary exists. Final physical schema, provider adapter and independent freeze are not delivered. | Owner to clarify whether this is a downstream pre-migration gate or a completion condition for REN2-38. REN2-176 and REN2-178 own physical review and independent freeze; provider verification remains separately gated. |
+
+W3-G03 remains open. No rates, seller-of-record or tax/legal rules are approved here. No live funds, runtime activation, shared database changes or provider claims follow from these fixtures. This is a reviewable reconciliation, not an acceptance decision or a substitute for the owner's scope clarification.
