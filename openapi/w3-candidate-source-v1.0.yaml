@@ -1,0 +1,3550 @@
+openapi: 3.0.3
+info:
+  title: Renivet W3 commerce candidate (not deployed)
+  version: 1.0.0-candidate
+  description: Proposed relative routes under /api/v1. DTOs, permission codes, provider
+    payload and generic projections require contract freeze before implementation.
+    No public route activation.
+servers:
+- url: /api/v1
+paths:
+  /storefront/home:
+    get:
+      operationId: getHome
+      summary: getHome
+      x-requirement: W3-R01
+      x-actor: public
+      security: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Home'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /storefront/categories:
+    get:
+      operationId: listCategories
+      summary: listCategories
+      x-requirement: W3-R02
+      x-actor: public
+      security: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: cursor
+        in: query
+        schema: &id001
+          type: string
+  /storefront/products:
+    get:
+      operationId: searchProducts
+      summary: searchProducts
+      x-requirement: W3-R02
+      x-actor: public
+      security: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: q
+        in: query
+        schema: *id001
+      - name: category
+        in: query
+        schema:
+          type: array
+          items: *id001
+      - name: brand
+        in: query
+        schema:
+          type: array
+          items: *id001
+      - name: size
+        in: query
+        schema:
+          type: array
+          items: *id001
+      - name: color
+        in: query
+        schema:
+          type: array
+          items: *id001
+      - name: claim
+        in: query
+        schema:
+          type: array
+          items: *id001
+      - name: sort
+        in: query
+        schema: *id001
+      - name: minPriceMinor
+        in: query
+        schema: *id001
+      - name: maxPriceMinor
+        in: query
+        schema: *id001
+      - name: cursor
+        in: query
+        schema: *id001
+  /storefront/products/{productId}:
+    get:
+      operationId: getProduct
+      summary: getProduct
+      x-requirement: W3-R03
+      x-actor: public
+      security: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema: &id002
+          type: string
+          format: uuid
+  /storefront/policies:
+    get:
+      operationId: listPolicies
+      summary: listPolicies
+      x-requirement: W3-R17
+      x-actor: public
+      security: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: cursor
+        in: query
+        schema: *id001
+  /me/profile:
+    get:
+      operationId: getProfile
+      summary: getProfile
+      x-requirement: W3-R05
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/addresses:
+    get:
+      operationId: listAddresses
+      summary: listAddresses
+      x-requirement: W3-R05
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: cursor
+        in: query
+        schema: *id001
+    post:
+      operationId: createAddress
+      summary: createAddress
+      x-requirement: W3-R05
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressInput'
+  /me/addresses/{addressId}:
+    patch:
+      operationId: updateAddress
+      summary: updateAddress
+      x-requirement: W3-R05
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: addressId
+        in: path
+        required: true
+        schema: *id002
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressInput'
+    delete:
+      operationId: archiveAddress
+      summary: archiveAddress
+      x-requirement: W3-R05
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: addressId
+        in: path
+        required: true
+        schema: *id002
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id001
+  /me/cart:
+    get:
+      operationId: getCart
+      summary: getCart
+      x-requirement: W3-R06
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me/cart/lines:
+    post:
+      operationId: addCartLine
+      summary: addCartLine
+      x-requirement: W3-R06
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LineInput'
+  /me/cart/lines/{lineId}:
+    patch:
+      operationId: updateCartLine
+      summary: updateCartLine
+      x-requirement: W3-R06
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: lineId
+        in: path
+        required: true
+        schema: *id002
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LineInput'
+    delete:
+      operationId: removeCartLine
+      summary: removeCartLine
+      x-requirement: W3-R06
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: lineId
+        in: path
+        required: true
+        schema: *id002
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id001
+  /checkout/serviceability:
+    post:
+      operationId: checkServiceability
+      summary: checkServiceability
+      x-requirement: W3-R08
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serviceability'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryInput'
+  /checkout/quotes:
+    post:
+      operationId: createQuote
+      summary: createQuote
+      x-requirement: W3-R07/08
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteInput'
+  /checkout/quotes/{quoteId}:
+    get:
+      operationId: getQuote
+      summary: getQuote
+      x-requirement: W3-R08
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: quoteId
+        in: path
+        required: true
+        schema: *id002
+  /checkout/quotes/{quoteId}/cod:
+    post:
+      operationId: placeCodOrder
+      summary: placeCodOrder
+      x-requirement: W3-R09
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '202':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admission'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: quoteId
+        in: path
+        required: true
+        schema: *id002
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteConsent'
+  /checkout/quotes/{quoteId}/payment-attempts:
+    post:
+      operationId: createPaymentAttempt
+      summary: createPaymentAttempt
+      x-requirement: W3-R10
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: quoteId
+        in: path
+        required: true
+        schema: *id002
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteConsent'
+  /me/payment-attempts/{attemptId}:
+    get:
+      operationId: getPaymentAttempt
+      summary: getPaymentAttempt
+      x-requirement: W3-R10/12
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema: *id002
+  /payments/razorpay/webhook:
+    post:
+      operationId: razorpayWebhook
+      summary: razorpayWebhook
+      x-requirement: W3-R10
+      x-actor: provider
+      security:
+      - providerSignature: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Webhook'
+  /checkout/admissions/{admissionId}:
+    get:
+      operationId: getAdmission
+      summary: getAdmission
+      x-requirement: W3-R11
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Admission'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: admissionId
+        in: path
+        required: true
+        schema: *id002
+  /me/orders:
+    get:
+      operationId: listOrders
+      summary: listOrders
+      x-requirement: W3-R13
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: cursor
+        in: query
+        schema: *id001
+  /me/orders/{orderId}:
+    get:
+      operationId: getOrder
+      summary: getOrder
+      x-requirement: W3-R13
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema: *id002
+  /me/orders/{orderId}/cancellation-requests:
+    post:
+      operationId: requestCancel
+      summary: requestCancel
+      x-requirement: W3-R14
+      x-actor: customer
+      security:
+      - session: []
+      responses:
+        '202':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema: *id002
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+  /brands/{brandId}/orders:
+    get:
+      operationId: listBrandOrders
+      summary: listBrandOrders
+      x-requirement: W3-R13
+      x-actor: brand
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: brandId
+        in: path
+        required: true
+        schema: *id002
+      - name: cursor
+        in: query
+        schema: *id001
+  /brands/{brandId}/orders/{orderId}:
+    get:
+      operationId: getBrandOrder
+      summary: getBrandOrder
+      x-requirement: W3-R13
+      x-actor: brand
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: brandId
+        in: path
+        required: true
+        schema: *id002
+      - name: orderId
+        in: path
+        required: true
+        schema: *id002
+  /admin/orders:
+    get:
+      operationId: listAdminOrders
+      summary: listAdminOrders
+      x-requirement: W3-R15
+      x-actor: admin
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: cursor
+        in: query
+        schema: *id001
+  /admin/orders/{orderId}:
+    get:
+      operationId: getAdminOrder
+      summary: getAdminOrder
+      x-requirement: W3-R15
+      x-actor: admin
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema: *id002
+  /admin/payment-exceptions:
+    get:
+      operationId: listPaymentExceptions
+      summary: listPaymentExceptions
+      x-requirement: W3-R15
+      x-actor: finance
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: cursor
+        in: query
+        schema: *id001
+  /admin/payment-exceptions/{exceptionId}/reconcile:
+    post:
+      operationId: reconcilePayment
+      summary: reconcilePayment
+      x-requirement: W3-R15
+      x-actor: finance
+      security:
+      - session: []
+      responses:
+        '202':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: exceptionId
+        in: path
+        required: true
+        schema: *id002
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+  /admin/commerce-rules:
+    get:
+      operationId: listRules
+      summary: listRules
+      x-requirement: W3-R16
+      x-actor: finance
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: cursor
+        in: query
+        schema: *id001
+    post:
+      operationId: createRuleDraft
+      summary: createRuleDraft
+      x-requirement: W3-R16
+      x-actor: finance
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleInput'
+  /admin/commerce-rules/{ruleId}/approve:
+    post:
+      operationId: approveRule
+      summary: approveRule
+      x-requirement: W3-R16
+      x-actor: finance
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: ruleId
+        in: path
+        required: true
+        schema: *id002
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+  /admin/commerce-journals:
+    get:
+      operationId: listJournals
+      summary: listJournals
+      x-requirement: W3-R16
+      x-actor: finance
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: cursor
+        in: query
+        schema: *id001
+  /admin/campaigns:
+    get:
+      operationId: listCampaigns
+      summary: listCampaigns
+      x-requirement: W3-R01
+      x-actor: admin
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: cursor
+        in: query
+        schema: *id001
+    post:
+      operationId: createCampaign
+      summary: createCampaign
+      x-requirement: W3-R01
+      x-actor: admin
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignInput'
+  /admin/campaigns/{campaignId}:
+    patch:
+      operationId: updateCampaign
+      summary: updateCampaign
+      x-requirement: W3-R01
+      x-actor: admin
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Candidate success; status reflects persisted state, not simulated
+            confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '400':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '412':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Stable safe error; actual route-specific status set to be reviewed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: campaignId
+        in: path
+        required: true
+        schema: *id002
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema: *id001
+        description: Candidate header; use actual W1 name.
+      - name: If-Match
+        in: header
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignInput'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-renivet_session
+    providerSignature:
+      type: apiKey
+      in: header
+      name: X-Razorpay-Signature
+      description: Candidate header; verify actual sandbox and raw-body contract.
+  schemas:
+    Error:
+      type: object
+      properties:
+        code: *id001
+        message: *id001
+        correlationId: *id001
+      required:
+      - code
+      - message
+      - correlationId
+      additionalProperties: false
+    Receipt:
+      type: object
+      properties:
+        id: *id002
+        state: *id001
+        replayed: &id003
+          type: boolean
+      required:
+      - id
+      - state
+      - replayed
+      additionalProperties: false
+    List:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            description: Candidate projection; concrete typed row DTO required before
+              freeze.
+        nextCursor:
+          type: string
+          nullable: true
+      required:
+      - items
+      - nextCursor
+      additionalProperties: false
+    Home:
+      type: object
+      properties:
+        campaigns:
+          type: array
+          items:
+            type: object
+        collections:
+          type: array
+          items:
+            type: object
+      required:
+      - campaigns
+      - collections
+      additionalProperties: false
+    Product:
+      type: object
+      properties:
+        id: *id002
+        title: *id001
+        variants:
+          type: array
+          items:
+            type: object
+            description: Typed selected SKU, media, price/revision, claims and availability
+              DTO to reconcile.
+      required:
+      - id
+      - title
+      - variants
+      additionalProperties: false
+    Profile:
+      type: object
+      properties:
+        id: *id002
+        displayName: *id001
+      required:
+      - id
+      - displayName
+      additionalProperties: false
+    AddressInput:
+      type: object
+      properties:
+        name: *id001
+        line1: *id001
+        line2: *id001
+        city: *id001
+        state: *id001
+        pin:
+          type: string
+          pattern: ^[1-9][0-9]{5}$
+        contact: *id001
+        isDefault: *id003
+      required:
+      - name
+      - line1
+      - city
+      - state
+      - pin
+      - contact
+      - isDefault
+      additionalProperties: false
+    Address:
+      type: object
+      properties:
+        id: *id002
+        version: &id004
+          type: string
+          pattern: ^(0|[1-9][0-9]*)$
+          description: Nonnegative integer INR minor units; checked signed BIGINT
+            boundary on server.
+        data:
+          $ref: '#/components/schemas/AddressInput'
+      required:
+      - id
+      - version
+      - data
+      additionalProperties: false
+    LineInput:
+      type: object
+      properties:
+        variantId: *id002
+        quantity: &id005
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      required:
+      - variantId
+      - quantity
+      additionalProperties: false
+    Cart:
+      type: object
+      properties:
+        id: *id002
+        version: *id004
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineInput'
+      required:
+      - id
+      - version
+      - lines
+      additionalProperties: false
+    DeliveryInput:
+      type: object
+      properties:
+        addressId: *id002
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineInput'
+        method:
+          type: string
+          enum:
+          - PREPAID
+          - COD
+      required:
+      - addressId
+      - lines
+      - method
+      additionalProperties: false
+    Serviceability:
+      type: object
+      properties:
+        eligible: *id003
+        reasonCode: *id001
+        validUntil: &id006
+          type: string
+          format: date-time
+      required:
+      - eligible
+      - reasonCode
+      - validUntil
+      additionalProperties: false
+    QuoteInput:
+      type: object
+      properties:
+        source:
+          type: string
+          enum:
+          - CART
+          - BUY_NOW
+        addressId: *id002
+        method:
+          type: string
+          enum:
+          - PREPAID
+          - COD
+        directLines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineInput'
+        couponCode: *id001
+      required:
+      - source
+      - addressId
+      - method
+      additionalProperties: false
+    QuoteLine:
+      type: object
+      properties:
+        id: *id002
+        variantId: *id002
+        brandId: *id002
+        quantity: *id005
+        unitMinor: *id004
+        taxMinor: *id004
+        shippingMinor: *id004
+        discountMinor: *id004
+        totalMinor: *id004
+      required:
+      - id
+      - variantId
+      - brandId
+      - quantity
+      - unitMinor
+      - taxMinor
+      - shippingMinor
+      - discountMinor
+      - totalMinor
+      additionalProperties: false
+    Quote:
+      type: object
+      properties:
+        id: *id002
+        currency:
+          type: string
+          enum:
+          - INR
+        method:
+          type: string
+          enum:
+          - PREPAID
+          - COD
+        totalMinor: *id004
+        expiresAt: *id006
+        quoteHash:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteLine'
+      required:
+      - id
+      - currency
+      - method
+      - totalMinor
+      - expiresAt
+      - quoteHash
+      - lines
+      additionalProperties: false
+    QuoteConsent:
+      type: object
+      properties:
+        quoteHash:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        acceptedPolicyVersion: *id001
+      required:
+      - quoteHash
+      - acceptedPolicyVersion
+      additionalProperties: false
+    Admission:
+      type: object
+      properties:
+        id: *id002
+        state:
+          type: string
+          enum:
+          - ACCEPTED
+          - ALLOCATING
+          - COMMITTED
+          - REJECTED
+        method:
+          type: string
+          enum:
+          - PREPAID
+          - COD
+        reasonCode: *id001
+        orderId:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - id
+      - state
+      - method
+      additionalProperties: false
+    Payment:
+      type: object
+      properties:
+        id: *id002
+        state:
+          type: string
+          enum:
+          - CREATED
+          - PROVIDER_PENDING
+          - UNKNOWN
+          - VERIFIED_CAPTURED
+          - VERIFIED_FAILED
+        amountMinor: *id004
+        currency:
+          type: string
+          enum:
+          - INR
+        checkoutState: *id001
+        refundState: *id001
+        providerCheckout:
+          type: object
+          description: Provider adapter-approved public bootstrap only; no secrets.
+      required:
+      - id
+      - state
+      - amountMinor
+      - currency
+      - checkoutState
+      additionalProperties: false
+    Order:
+      type: object
+      properties:
+        id: *id002
+        method:
+          type: string
+          enum:
+          - PREPAID
+          - COD
+        paymentState: *id001
+        orderState: *id001
+        amountMinor: *id004
+        currency:
+          type: string
+          enum:
+          - INR
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteLine'
+      required:
+      - id
+      - method
+      - paymentState
+      - orderState
+      - amountMinor
+      - currency
+      - lines
+      additionalProperties: false
+    Reason:
+      type: object
+      properties:
+        reasonCode: *id001
+        note: *id001
+      required:
+      - reasonCode
+      additionalProperties: false
+    RuleInput:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - TAX
+          - COMMISSION
+          - SHIPPING
+          - DISCOUNT
+        scopeKey: *id001
+        validFrom: *id006
+        validTo:
+          type: string
+          format: date-time
+          nullable: true
+        config:
+          type: object
+          description: Kind-specific schema requires finance approval; do not accept
+            arbitrary config in production.
+      required:
+      - kind
+      - scopeKey
+      - validFrom
+      - validTo
+      - config
+      additionalProperties: false
+    CampaignInput:
+      type: object
+      properties:
+        title: *id001
+        description: *id001
+        categoryId: *id002
+        assetId: *id002
+        active: *id003
+        priority:
+          type: integer
+        validFrom: *id006
+        validTo: *id006
+      required:
+      - title
+      - description
+      - assetId
+      - active
+      - priority
+      additionalProperties: false
+    Webhook:
+      type: object
+      description: Opaque provider payload; exact raw bytes preserved for signature
+        verification, real mapping pending vendor sandbox.

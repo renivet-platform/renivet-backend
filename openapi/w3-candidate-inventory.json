@@ -1,0 +1,197 @@
+{
+  "source": "renivet-engineering-os:docs/02-system-design/w3-commerce/v1.0/W3_OpenAPI_CANDIDATE.yaml",
+  "sourceSha256": "4890a4b0e07cd6f02b1124dc216f8b60a801e9e97ef4810f5f9c21b0532936a5",
+  "candidates": [
+    {
+      "operationId": "getHome",
+      "method": "GET",
+      "path": "/api/v1/storefront/home"
+    },
+    {
+      "operationId": "listCategories",
+      "method": "GET",
+      "path": "/api/v1/storefront/categories"
+    },
+    {
+      "operationId": "searchProducts",
+      "method": "GET",
+      "path": "/api/v1/storefront/products"
+    },
+    {
+      "operationId": "getProduct",
+      "method": "GET",
+      "path": "/api/v1/storefront/products/{productId}"
+    },
+    {
+      "operationId": "listPolicies",
+      "method": "GET",
+      "path": "/api/v1/storefront/policies"
+    },
+    {
+      "operationId": "getProfile",
+      "method": "GET",
+      "path": "/api/v1/me/profile"
+    },
+    {
+      "operationId": "listAddresses",
+      "method": "GET",
+      "path": "/api/v1/me/addresses"
+    },
+    {
+      "operationId": "createAddress",
+      "method": "POST",
+      "path": "/api/v1/me/addresses"
+    },
+    {
+      "operationId": "updateAddress",
+      "method": "PATCH",
+      "path": "/api/v1/me/addresses/{addressId}"
+    },
+    {
+      "operationId": "archiveAddress",
+      "method": "DELETE",
+      "path": "/api/v1/me/addresses/{addressId}"
+    },
+    {
+      "operationId": "getCart",
+      "method": "GET",
+      "path": "/api/v1/me/cart"
+    },
+    {
+      "operationId": "addCartLine",
+      "method": "POST",
+      "path": "/api/v1/me/cart/lines"
+    },
+    {
+      "operationId": "updateCartLine",
+      "method": "PATCH",
+      "path": "/api/v1/me/cart/lines/{lineId}"
+    },
+    {
+      "operationId": "removeCartLine",
+      "method": "DELETE",
+      "path": "/api/v1/me/cart/lines/{lineId}"
+    },
+    {
+      "operationId": "checkServiceability",
+      "method": "POST",
+      "path": "/api/v1/checkout/serviceability"
+    },
+    {
+      "operationId": "createQuote",
+      "method": "POST",
+      "path": "/api/v1/checkout/quotes"
+    },
+    {
+      "operationId": "getQuote",
+      "method": "GET",
+      "path": "/api/v1/checkout/quotes/{quoteId}"
+    },
+    {
+      "operationId": "placeCodOrder",
+      "method": "POST",
+      "path": "/api/v1/checkout/quotes/{quoteId}/cod"
+    },
+    {
+      "operationId": "createPaymentAttempt",
+      "method": "POST",
+      "path": "/api/v1/checkout/quotes/{quoteId}/payment-attempts"
+    },
+    {
+      "operationId": "getPaymentAttempt",
+      "method": "GET",
+      "path": "/api/v1/me/payment-attempts/{attemptId}"
+    },
+    {
+      "operationId": "razorpayWebhook",
+      "method": "POST",
+      "path": "/api/v1/payments/razorpay/webhook"
+    },
+    {
+      "operationId": "getAdmission",
+      "method": "GET",
+      "path": "/api/v1/checkout/admissions/{admissionId}"
+    },
+    {
+      "operationId": "listOrders",
+      "method": "GET",
+      "path": "/api/v1/me/orders"
+    },
+    {
+      "operationId": "getOrder",
+      "method": "GET",
+      "path": "/api/v1/me/orders/{orderId}"
+    },
+    {
+      "operationId": "requestCancel",
+      "method": "POST",
+      "path": "/api/v1/me/orders/{orderId}/cancellation-requests"
+    },
+    {
+      "operationId": "listBrandOrders",
+      "method": "GET",
+      "path": "/api/v1/brands/{brandId}/orders"
+    },
+    {
+      "operationId": "getBrandOrder",
+      "method": "GET",
+      "path": "/api/v1/brands/{brandId}/orders/{orderId}"
+    },
+    {
+      "operationId": "listAdminOrders",
+      "method": "GET",
+      "path": "/api/v1/admin/orders"
+    },
+    {
+      "operationId": "getAdminOrder",
+      "method": "GET",
+      "path": "/api/v1/admin/orders/{orderId}"
+    },
+    {
+      "operationId": "listPaymentExceptions",
+      "method": "GET",
+      "path": "/api/v1/admin/payment-exceptions"
+    },
+    {
+      "operationId": "reconcilePayment",
+      "method": "POST",
+      "path": "/api/v1/admin/payment-exceptions/{exceptionId}/reconcile"
+    },
+    {
+      "operationId": "listRules",
+      "method": "GET",
+      "path": "/api/v1/admin/commerce-rules"
+    },
+    {
+      "operationId": "createRuleDraft",
+      "method": "POST",
+      "path": "/api/v1/admin/commerce-rules"
+    },
+    {
+      "operationId": "approveRule",
+      "method": "POST",
+      "path": "/api/v1/admin/commerce-rules/{ruleId}/approve"
+    },
+    {
+      "operationId": "listJournals",
+      "method": "GET",
+      "path": "/api/v1/admin/commerce-journals"
+    },
+    {
+      "operationId": "listCampaigns",
+      "method": "GET",
+      "path": "/api/v1/admin/campaigns"
+    },
+    {
+      "operationId": "createCampaign",
+      "method": "POST",
+      "path": "/api/v1/admin/campaigns"
+    },
+    {
+      "operationId": "updateCampaign",
+      "method": "PATCH",
+      "path": "/api/v1/admin/campaigns/{campaignId}"
+    }
+  ],
+  "approvedLiveOperations": []
+}

@@ -1,0 +1,1754 @@
+{
+  "info": {
+    "name": "Renivet live OpenAPI request index (generated)",
+    "description": "Generated request templates, not proof of runtime behavior. Do not run against production.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "apiBaseUrl",
+      "value": "http://127.0.0.1:4000"
+    }
+  ],
+  "item": [
+    {
+      "name": "listPlatformAccessAudit",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/access-audit",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "access-audit"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/access-audit. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listPendingBrandApplicationReviews",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/brand-application-reviews",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "brand-application-reviews"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/brand-application-reviews. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "decideBrandApplicationReview",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/brands/{{brandId}}/application-review",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "brands",
+            "{{brandId}}",
+            "application-review"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/brands/{brandId}/application-review. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "decideProductClaim",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/brands/{{brandId}}/claims/{{claimId}}/decision",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "brands",
+            "{{brandId}}",
+            "claims",
+            "{{claimId}}",
+            "decision"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/brands/{brandId}/claims/{claimId}/decision. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "publishAdminCatalogRevision",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/brands/{{brandId}}/products/{{productId}}/publication/publish",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "publication",
+            "publish"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/brands/{brandId}/products/{productId}/publication/publish. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "restrictAdminCatalogProduct",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/brands/{{brandId}}/products/{{productId}}/publication/restrict",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "publication",
+            "restrict"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/brands/{brandId}/products/{productId}/publication/restrict. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "unpublishAdminCatalogProduct",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/brands/{{brandId}}/products/{{productId}}/publication/unpublish",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "publication",
+            "unpublish"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/brands/{brandId}/products/{productId}/publication/unpublish. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "decideAdminProductQcReview",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/brands/{{brandId}}/products/{{productId}}/review",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "review"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/brands/{brandId}/products/{productId}/review. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "decideVariantPrice",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/brands/{{brandId}}/variant-prices/{{priceId}}/decision",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "brands",
+            "{{brandId}}",
+            "variant-prices",
+            "{{priceId}}",
+            "decision"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/brands/{brandId}/variant-prices/{priceId}/decision. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listAdminTaxonomyCategories",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/catalog/categories",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "catalog",
+            "categories"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/catalog/categories. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listAdminTaxonomyAttributes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/catalog/categories/attributes",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "catalog",
+            "categories",
+            "attributes"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/catalog/categories/attributes. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "activateCategory",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/catalog/categories/{{categoryId}}/activate",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "catalog",
+            "categories",
+            "{{categoryId}}",
+            "activate"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/catalog/categories/{categoryId}/activate. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "proposeCategorySchemaVersion",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/catalog/categories/{{categoryId}}/schema-versions",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "catalog",
+            "categories",
+            "{{categoryId}}",
+            "schema-versions"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/catalog/categories/{categoryId}/schema-versions. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "publishCategorySchemaVersion",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/catalog/categories/{{categoryId}}/schema-versions/{{version}}/publish",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "catalog",
+            "categories",
+            "{{categoryId}}",
+            "schema-versions",
+            "{{version}}",
+            "publish"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/catalog/categories/{categoryId}/schema-versions/{version}/publish. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listAdminReviewCatalogue",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/reviews/catalogue",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "reviews",
+            "catalogue"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/reviews/catalogue. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listAdminClaimReviews",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/reviews/claims",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "reviews",
+            "claims"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/reviews/claims. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getAdminClaimReview",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/reviews/claims/{{id}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "reviews",
+            "claims",
+            "{{id}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/reviews/claims/{id}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listAdminPriceReviews",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/reviews/pricing",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "reviews",
+            "pricing"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/reviews/pricing. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getAdminPriceReview",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/reviews/pricing/{{id}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "reviews",
+            "pricing",
+            "{{id}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/reviews/pricing/{id}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listAdminPublicationReviews",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/reviews/publishing",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "reviews",
+            "publishing"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/reviews/publishing. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getAdminPublicationReview",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/reviews/publishing/{{id}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "reviews",
+            "publishing",
+            "{{id}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/reviews/publishing/{id}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listAdminQcReviews",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/reviews/quality",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "reviews",
+            "quality"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/reviews/quality. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getAdminQcReview",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/reviews/quality/{{id}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "reviews",
+            "quality",
+            "{{id}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/reviews/quality/{id}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listAdminTaxonomyReviews",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/reviews/taxonomy",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "reviews",
+            "taxonomy"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/reviews/taxonomy. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getAdminTaxonomyReview",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/reviews/taxonomy/{{id}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "reviews",
+            "taxonomy",
+            "{{id}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/reviews/taxonomy/{id}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "createOtpChallenge",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/auth/challenges",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "challenges"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/auth/challenges. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "verifyOtpChallenge",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/auth/challenges/{{challengeId}}/verify",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "challenges",
+            "{{challengeId}}",
+            "verify"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/auth/challenges/{challengeId}/verify. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getMfaStatus",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/auth/mfa",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "mfa"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/auth/mfa. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "beginMfaEnrollment",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/auth/mfa/enrollments",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "mfa",
+            "enrollments"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/auth/mfa/enrollments. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "confirmMfaEnrollment",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/auth/mfa/enrollments/verify",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "mfa",
+            "enrollments",
+            "verify"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/auth/mfa/enrollments/verify. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "revokeMfaFactor",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/auth/mfa/factor",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "mfa",
+            "factor"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: DELETE /api/v1/auth/mfa/factor. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "stepUpWithMfa",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/auth/mfa/step-up",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "mfa",
+            "step-up"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/auth/mfa/step-up. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "setPhoneForVerification",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/auth/phone",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "phone"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/auth/phone. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "registerWithEmailAndPassword",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/auth/register",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "register"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/auth/register. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getCurrentSession",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/auth/session",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "session"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/auth/session. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "logoutCurrentSession",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/auth/session",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "session"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: DELETE /api/v1/auth/session. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "createPasswordSession",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/auth/sessions",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "sessions"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/auth/sessions. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getBrandMembershipSummary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/access",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "access"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/access. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "inviteBrandTeamMember",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/access/invitations",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "access",
+            "invitations"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/access/invitations. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "acceptBrandTeamInvitation",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/access/invitations/accept",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "access",
+            "invitations",
+            "accept"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/access/invitations/accept. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "cancelBrandTeamInvitation",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/access/invitations/{{invitationId}}/cancel",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "access",
+            "invitations",
+            "{{invitationId}}",
+            "cancel"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/access/invitations/{invitationId}/cancel. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listBrandTeamPermissions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/access/team",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "access",
+            "team"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/access/team. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getBrandTeamMembersWithInvitations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/access/team-v2",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "access",
+            "team-v2"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/access/team-v2. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "revokeBrandTeamMember",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/access/team/{{userId}}/revoke",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "access",
+            "team",
+            "{{userId}}",
+            "revoke"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/access/team/{userId}/revoke. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listCategories",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/categories",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "categories"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/categories. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getCategoryAttributes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/categories/{{categoryId}}/attributes",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "categories",
+            "{{categoryId}}",
+            "attributes"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/categories/{categoryId}/attributes. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getCategorySchemaVersion",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/categories/{{categoryId}}/schema-versions/{{version}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "categories",
+            "{{categoryId}}",
+            "schema-versions",
+            "{{version}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/categories/{categoryId}/schema-versions/{version}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "beginMediaUpload",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/media/uploads",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "media",
+            "uploads"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/media/uploads. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getMediaAssetStatus",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/media/{{mediaId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "media",
+            "{{mediaId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/media/{mediaId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "completeMediaUpload",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/media/{{mediaId}}/complete",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "media",
+            "{{mediaId}}",
+            "complete"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/media/{mediaId}/complete. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listBrandCatalogImportBatches",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/product-imports",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "product-imports"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/product-imports. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "createCatalogImport",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/product-imports",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "product-imports"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/product-imports. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "beginCatalogImportUpload",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/product-imports/uploads",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "product-imports",
+            "uploads"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/product-imports/uploads. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "putLocalCatalogImportUpload",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/product-imports/uploads/{{fileUploadId}}/content",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "product-imports",
+            "uploads",
+            "{{fileUploadId}}",
+            "content"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: PUT /api/v1/brands/{brandId}/product-imports/uploads/{fileUploadId}/content. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "confirmCatalogImport",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/product-imports/{{batchId}}/confirm",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "product-imports",
+            "{{batchId}}",
+            "confirm"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/product-imports/{batchId}/confirm. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "saveImportMapping",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/product-imports/{{batchId}}/mapping",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "product-imports",
+            "{{batchId}}",
+            "mapping"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/product-imports/{batchId}/mapping. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getCatalogImportPreview",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/product-imports/{{batchId}}/preview",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "product-imports",
+            "{{batchId}}",
+            "preview"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/product-imports/{batchId}/preview. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getImportResults",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/product-imports/{{batchId}}/results",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "product-imports",
+            "{{batchId}}",
+            "results"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/product-imports/{batchId}/results. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "retryImportFailures",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/product-imports/{{batchId}}/retry",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "product-imports",
+            "{{batchId}}",
+            "retry"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/product-imports/{batchId}/retry. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listBrandProducts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/products. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "createBrandProduct",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/products. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getBrandProduct",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products/{{productId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/products/{productId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "updateBrandProduct",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products/{{productId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: PATCH /api/v1/brands/{brandId}/products/{productId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listProductClaims",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products/{{productId}}/claims",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "claims"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/products/{productId}/claims. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "proposeProductClaim",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products/{{productId}}/claims",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "claims"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/products/{productId}/claims. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "attachProductMedia",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products/{{productId}}/media",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "media"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/products/{productId}/media. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "updateProductMediaLink",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products/{{productId}}/media/{{linkId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "media",
+            "{{linkId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: PATCH /api/v1/brands/{brandId}/products/{productId}/media/{linkId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "detachProductMedia",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products/{{productId}}/media/{{linkId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "media",
+            "{{linkId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: DELETE /api/v1/brands/{brandId}/products/{productId}/media/{linkId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "submitProductForReview",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products/{{productId}}/submit",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "submit"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/products/{productId}/submit. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "createProductVariant",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products/{{productId}}/variants",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "variants"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/brands/{brandId}/products/{productId}/variants. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "updateProductVariant",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products/{{productId}}/variants/{{variantId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "variants",
+            "{{variantId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: PATCH /api/v1/brands/{brandId}/products/{productId}/variants/{variantId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "deactivateProductVariant",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/products/{{productId}}/variants/{{variantId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "products",
+            "{{productId}}",
+            "variants",
+            "{{variantId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: DELETE /api/v1/brands/{brandId}/products/{productId}/variants/{variantId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listVariantPrices",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/variants/{{variantId}}/prices",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "variants",
+            "{{variantId}}",
+            "prices"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/variants/{variantId}/prices. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "proposeVariantPrice",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/variants/{{variantId}}/prices",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "variants",
+            "{{variantId}}",
+            "prices"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: PATCH /api/v1/brands/{brandId}/variants/{variantId}/prices. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "HealthController_check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/health",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "health"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/health. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    }
+  ]
+}

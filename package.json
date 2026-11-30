@@ -8,8 +8,8 @@
   "scripts": {
     "dev": "nest start --watch",
     "build": "nest build",
-    "api:generate": "npm run build && node scripts/export-openapi.cjs && node node_modules/openapi-typescript/bin/cli.js openapi/renivet.openapi.json -o src/generated/api-schema.d.ts",
-    "api:check": "npm run build && node scripts/check-generated-api.cjs && node scripts/check-postman-contract.cjs && node scripts/w2-contract-traceability.cjs",
+    "api:generate": "npm run build && node scripts/export-openapi.cjs && node node_modules/openapi-typescript/bin/cli.js openapi/renivet.openapi.json -o src/generated/api-schema.d.ts && node scripts/w3-contract-pipeline.cjs --write",
+    "api:check": "npm run build && node scripts/check-generated-api.cjs && node scripts/check-postman-contract.cjs && node scripts/w2-contract-traceability.cjs && node scripts/w3-contract-pipeline.cjs",
     "start": "node dist/main.js",
     "lint": "eslint \"src/**/*.ts\" drizzle.config.ts",
     "test": "node --test tests/*.test.cjs",
