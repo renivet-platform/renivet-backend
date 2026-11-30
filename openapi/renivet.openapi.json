@@ -514,7 +514,7 @@
     },
     "/api/v1/auth/challenges": {
       "post": {
-        "description": "Public operation with no authentication or permission requirement. Creates a short-lived one-use challenge for an eligible contact and purpose. phone_registration creates a pending, passwordless phone account and activates it plus creates a first-party session only after correct verification. Existing/ineligible phone numbers receive a neutral accepted response and no usable registration challenge. phone_login is available only for active accounts with an already verified phone. Password recovery is available only to an active account with verified email and an active password credential. Email requires complete SMTP configuration; phone requires complete Fast2SMS DLT configuration. Missing provider configuration sends no message. Verification: REN2-22 and REN2-23; phone-only registration: REN2-110.",
+        "description": "Public operation with no authentication or permission requirement. Creates a short-lived one-use challenge for an eligible contact and purpose. email_login is available only for active accounts with an already verified email; unknown/ineligible addresses receive a neutral accepted response with no usable challenge. phone_registration creates a pending, passwordless phone account and activates it plus creates a first-party session only after correct verification. Existing/ineligible phone numbers receive a neutral accepted response and no usable registration challenge. phone_login is available only for active accounts with an already verified phone. Password recovery is available only to an active account with verified email and an active password credential. Email requires a configured purpose-compatible transactional adapter; phone requires complete Fast2SMS DLT configuration. Missing provider configuration sends no message. Verification: REN2-22, REN2-23, REN2-129; phone-only registration: REN2-110.",
         "operationId": "createOtpChallenge",
         "parameters": [],
         "requestBody": {
@@ -579,7 +579,7 @@
             }
           }
         },
-        "summary": "Request a verification, phone registration/sign-in, or recovery challenge",
+        "summary": "Request a verification, email/phone sign-in, phone registration, or recovery challenge",
         "tags": [
           "Otp"
         ]
@@ -1983,6 +1983,116 @@
           }
         ],
         "summary": "List submitted frozen catalog revisions for global reviewers",
+        "tags": [
+          "Admin Review"
+        ],
+        "x-renivet-implementation-wave": "W1",
+        "x-renivet-permission": "catalog.review"
+      }
+    },
+    "/api/v1/admin/reviews/catalogue": {
+      "get": {
+        "operationId": "listAdminReviewCatalogue",
+        "parameters": [
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1000000,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "newest",
+                "name",
+                "name-desc",
+                "brand",
+                "brand-desc",
+                "category",
+                "category-desc",
+                "status",
+                "status-desc",
+                "skus",
+                "skus-desc",
+                "available",
+                "available-desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "DRAFT",
+                "INCOMPLETE",
+                "PENDING_REVIEW",
+                "APPROVED",
+                "PUBLISHED",
+                "RE_REVIEW",
+                "REJECTED",
+                "RESTRICTED",
+                "ARCHIVED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 160,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogueReviewResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "List authorised catalogue products, review status and counts",
         "tags": [
           "Admin Review"
         ],
@@ -3671,9 +3781,7 @@
                         },
                         "options": {
                           "type": "object",
-                          "additionalProperties": {
-                            "type": "string"
-                          }
+                          "additionalProperties": true
                         },
                         "weightG": {
                           "type": "integer",
@@ -4061,9 +4169,7 @@
                               },
                               "options": {
                                 "type": "object",
-                                "additionalProperties": {
-                                  "type": "string"
-                                }
+                                "additionalProperties": true
                               },
                               "variantState": {
                                 "type": "string"
@@ -4386,9 +4492,7 @@
                               },
                               "options": {
                                 "type": "object",
-                                "additionalProperties": {
-                                  "type": "string"
-                                }
+                                "additionalProperties": true
                               },
                               "variantState": {
                                 "type": "string"
@@ -4842,9 +4946,7 @@
                   },
                   "options": {
                     "type": "object",
-                    "additionalProperties": {
-                      "type": "string"
-                    }
+                    "additionalProperties": true
                   },
                   "weightG": {
                     "type": "integer",
@@ -5146,9 +5248,7 @@
                 "properties": {
                   "options": {
                     "type": "object",
-                    "additionalProperties": {
-                      "type": "string"
-                    }
+                    "additionalProperties": true
                   },
                   "weightG": {
                     "type": "integer",
@@ -12508,6 +12608,7 @@
             "type": "string",
             "enum": [
               "email_verification",
+              "email_login",
               "phone_verification",
               "phone_login",
               "phone_registration",
@@ -12556,6 +12657,7 @@
             "type": "string",
             "enum": [
               "email_verification",
+              "email_login",
               "phone_verification",
               "phone_login",
               "phone_registration",
@@ -12891,6 +12993,132 @@
           }
         }
       },
+      "CatalogueReviewRowDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "brandName": {
+            "type": "string"
+          },
+          "categoryLabel": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "styleCode": {
+            "type": "string"
+          },
+          "publicationState": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "INCOMPLETE",
+              "PENDING_REVIEW",
+              "APPROVED",
+              "PUBLISHED",
+              "RE_REVIEW",
+              "REJECTED",
+              "RESTRICTED",
+              "ARCHIVED"
+            ]
+          },
+          "revisionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "skuCount": {
+            "type": "integer"
+          },
+          "available": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "productId",
+          "brandName",
+          "categoryLabel",
+          "title",
+          "styleCode",
+          "publicationState",
+          "revisionId",
+          "skuCount",
+          "available"
+        ]
+      },
+      "CatalogueReviewBrandDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "CatalogueReviewSummaryDto": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "type": "integer"
+          },
+          "published": {
+            "type": "integer"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "draft": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "products",
+          "published",
+          "pending",
+          "draft"
+        ]
+      },
+      "CatalogueReviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogueReviewRowDto"
+            }
+          },
+          "brands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogueReviewBrandDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CatalogueReviewSummaryDto"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "brands",
+          "summary",
+          "total"
+        ]
+      },
       "TaxonomyActionReceiptDto": {
         "type": "object",
         "properties": {
@@ -13081,6 +13309,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "unitCode": {
+            "type": "string",
+            "maxLength": 32
           },
           "schemaVersionId": {
             "type": "string",

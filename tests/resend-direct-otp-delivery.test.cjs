@@ -21,6 +21,17 @@ test('HTTPS OTP sends purpose bound code, no SMTP and no template requirement',a
   assert.equal(delivery.availableFor('email','password_recovery'),true);
   assert.equal(delivery.availableFor('phone','phone_login'),false);
 });
+test('HTTPS OTP has an explicit purpose-compatible email sign-in message',async()=>{
+  let payload;
+  const delivery=new ResendDirectOtpDelivery(config,async(_url,init)=>{
+    payload=JSON.parse(init.body);
+    return new Response(JSON.stringify({id:'email_login_synthetic'}),{status:200});
+  });
+  assert.equal(delivery.availableFor('email','email_login'),true);
+  await delivery.send({...message,purpose:'email_login'});
+  assert.match(payload.subject,/sign-in/i);
+  assert.match(payload.text,/sign in to your Renivet account/i);
+});
 test('HTTPS OTP keeps provider errors and credentials out of public error',async()=>{
   const failures=[];
   const delivery=new ResendDirectOtpDelivery({...config,onDeliveryFailure:f=>failures.push(f)},async()=>new Response(JSON.stringify({name:'validation_error',message:'private'}),{status:422}));

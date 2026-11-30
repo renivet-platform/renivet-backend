@@ -29,7 +29,7 @@ test('REN2-22 incomplete SMTP configuration leaves email delivery disabled witho
   assert.equal(created, false);
 });
 
-test('REN2-22 SMTP delivery supports only email verification and password recovery', async () => {
+test('REN2-22 SMTP email adapter rejects cross-channel purposes', async () => {
   const delivery = new SmtpOtpDelivery(config, () => ({ sendMail: async () => ({ messageId: 'synthetic' }) }));
 
   assert.equal(delivery.available, true);
@@ -70,6 +70,17 @@ test('REN2-22 password-recovery email has a neutral reset subject and omits OTP 
 
   assert.match(sent.subject, /reset/i);
   assert.match(sent.text, /083104/);
+  assert.doesNotMatch(sent.subject, /083104|buyer@example\.test/);
+});
+
+test('REN2-129 email OTP is purpose-compatible and clearly described as sign-in', async () => {
+  let sent;
+  const delivery = new SmtpOtpDelivery(config, () => ({ sendMail: async (message) => { sent = message; return {}; } }));
+  assert.equal(delivery.availableFor('email', 'email_login'), true);
+  await delivery.send({ ...emailMessage, purpose: 'email_login' });
+  assert.match(sent.subject, /sign-in/i);
+  assert.match(sent.text, /sign in to your Renivet account/i);
+  assert.match(sent.html, /Sign in to Renivet/i);
   assert.doesNotMatch(sent.subject, /083104|buyer@example\.test/);
 });
 

@@ -20,6 +20,7 @@ export class AttributeDefinitionDto {
   @ApiProperty() required!: boolean;
   @ApiPropertyOptional({ type: 'object', nullable: true } as unknown as ApiPropertyOptions) condition?: Record<string, unknown> | null;
   @ApiPropertyOptional({ type: [String] }) allowedValues?: string[];
+  @ApiPropertyOptional({ maxLength: 32 }) unitCode?: string;
   @ApiPropertyOptional({ format: 'uuid' }) schemaVersionId?: string;
   @ApiPropertyOptional() validatorVersion?: string;
   @ApiPropertyOptional({ type: 'object', nullable: true } as unknown as ApiPropertyOptions) conditionalAst?: Record<string, unknown> | null;

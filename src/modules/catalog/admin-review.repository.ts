@@ -7,6 +7,31 @@ const PERMISSIONS: Record<AdminReviewQueue, string> = {
   taxonomy: 'taxonomy.approve', quality: 'catalog.review', pricing: 'pricing.approve', claims: 'catalog.review', publishing: 'catalog.publish',
 };
 
+const catalogueSortSql = {
+  newest: 'updated_at DESC',
+  name: 'title ASC', 'name-desc': 'title DESC',
+  brand: 'brand_name ASC', 'brand-desc': 'brand_name DESC',
+  category: 'category_name ASC', 'category-desc': 'category_name DESC',
+  status: 'publication_state ASC', 'status-desc': 'publication_state DESC',
+  skus: 'sku_count ASC', 'skus-desc': 'sku_count DESC',
+  available: 'available ASC NULLS LAST', 'available-desc': 'available DESC NULLS LAST',
+} as const;
+
+export type CatalogueSort = keyof typeof catalogueSortSql;
+export const catalogueOrders = Object.keys(catalogueSortSql) as CatalogueSort[];
+export function isCatalogueSort(value: unknown): value is CatalogueSort {
+  return typeof value === 'string' && Object.hasOwn(catalogueSortSql, value);
+}
+
+export interface CatalogueQuery {
+  search: string;
+  status: string;
+  brandId: string | null;
+  sort: CatalogueSort;
+  limit: number;
+  offset: number;
+}
+
 @Injectable()
 export class AdminReviewReadRepository {
   constructor(private readonly infrastructure: IdentityInfrastructure) {}
@@ -40,6 +65,83 @@ export class AdminReviewReadRepository {
         ORDER BY p.updated_at,p.id LIMIT $3`,
     };
     return { items: await this.query(statements[queue], [userId, permission, limit]) };
+  }
+
+  async catalogue(userId: string, options: CatalogueQuery) {
+    const sort = catalogueSortSql[options.sort];
+    const numericSort = options.sort.startsWith('skus') || options.sort.startsWith('available');
+    const rows = await this.query(`
+      WITH products AS MATERIALIZED (
+        SELECT p.id, p.brand_id, p.style_code, p.title, p.publication_state, p.updated_at,
+               b.display_name AS brand_name, c.name AS category_name
+        FROM catalogue.products p
+        JOIN brands.brands b ON b.id=p.brand_id AND b.onboarding_state='approved'
+        JOIN catalogue.categories c ON c.id=p.category_id
+        WHERE EXISTS (
+          SELECT 1 FROM access.effective_permissions ep
+          WHERE ep.user_id=$1 AND ep.permission_code='catalog.review'
+            AND ep.role_code='renivet_admin' AND ep.scope_type='global' AND ep.brand_id IS NULL
+        )
+      ), matches AS MATERIALIZED (
+        SELECT p.* FROM products p
+        WHERE ($2='' OR strpos(lower(concat_ws(' ',p.title,p.style_code,p.brand_name,p.category_name)),lower($2))>0
+           OR EXISTS (SELECT 1 FROM catalogue.product_variants v WHERE v.product_id=p.id AND v.brand_id=p.brand_id
+                        AND strpos(lower(v.sku),lower($2))>0))
+          AND ($3='' OR p.publication_state=$3)
+          AND ($4::uuid IS NULL OR p.brand_id=$4)
+      ), ordered_input AS (
+        SELECT * FROM matches
+        ORDER BY ${numericSort ? 'id' : sort + ',id'}
+        LIMIT ${numericSort ? 'ALL' : '$5'}
+        OFFSET ${numericSort ? '0' : '$6'}
+      ), enriched AS (
+        SELECT p.*, variants.skus AS sku_count, stock.available
+        FROM ordered_input p
+        CROSS JOIN LATERAL (
+          SELECT count(*)::int AS skus FROM catalogue.product_variants v
+          WHERE v.product_id=p.id AND v.brand_id=p.brand_id
+        ) variants
+        LEFT JOIN LATERAL (
+          SELECT sum(CASE WHEN l.active AND NOT s.suspended AND v.variant_state='ACTIVE'
+                           THEN greatest(0,s.physical_on_hand-s.quarantined-s.other_non_sellable-s.allocated_not_dispatched-s.safety_buffer)
+                           ELSE 0 END)::float8 AS available
+          FROM catalogue.product_variants v
+          JOIN inventory.stock_balances s ON s.variant_id=v.id AND s.brand_id=v.brand_id
+          JOIN inventory.stock_locations l ON l.id=s.location_id AND l.brand_id=s.brand_id
+          WHERE v.product_id=p.id AND v.brand_id=p.brand_id
+            AND EXISTS (
+              SELECT 1 FROM access.effective_permissions ep
+              WHERE ep.user_id=$1 AND ep.permission_code='inventory.read'
+                AND ((ep.scope_type='global' AND ep.brand_id IS NULL) OR (ep.scope_type='brand' AND ep.brand_id=p.brand_id))
+            )
+        ) stock ON true
+      ), page AS (
+        SELECT * FROM enriched ORDER BY ${sort},id
+        LIMIT ${numericSort ? '$5' : 'ALL'}
+        OFFSET ${numericSort ? '$6' : '0'}
+      )
+      SELECT
+        (SELECT count(*)::int FROM matches) AS total,
+        (SELECT jsonb_build_object('products',count(*),
+          'published',count(*) FILTER (WHERE publication_state='PUBLISHED'),
+          'pending',count(*) FILTER (WHERE publication_state='PENDING_REVIEW'),
+          'draft',count(*) FILTER (WHERE publication_state='DRAFT')) FROM products) AS summary,
+        (SELECT coalesce(jsonb_agg(jsonb_build_object('id',brand_id,'name',brand_name) ORDER BY brand_name,brand_id),'[]')
+          FROM (SELECT DISTINCT brand_id,brand_name FROM products) brands) AS brands,
+        (SELECT coalesce(jsonb_agg(jsonb_build_object(
+          'productId',p.id,'brandName',p.brand_name,'styleCode',p.style_code,'title',p.title,
+          'categoryLabel',p.category_name,'publicationState',p.publication_state,
+          'revisionId',revision.id,'skuCount',p.sku_count,'available',p.available
+        ) ORDER BY ${sort},p.id),'[]')
+        FROM page p
+        LEFT JOIN LATERAL (
+          SELECT r.id FROM catalogue.product_revisions r
+          WHERE p.publication_state='PENDING_REVIEW' AND r.product_id=p.id AND r.brand_id=p.brand_id
+            AND r.review_state='SUBMITTED'
+          ORDER BY r.created_at DESC,r.id LIMIT 1
+        ) revision ON true) AS items
+    `, [userId, options.search, options.status, options.brandId, options.limit, options.offset]);
+    return rows[0];
   }
 
   async detail(queue: AdminReviewQueue, id: string, userId: string): Promise<Record<string, unknown> | null> {

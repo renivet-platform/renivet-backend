@@ -19,7 +19,7 @@ function assertLoopback(url, expectedPath, expectedUser) {
   if (expectedUser) assert.equal(parsed.username, expectedUser);
 }
 
-test('REN2-22/23 OTP verification and account recovery HTTP/PostgreSQL/Postman acceptance', { skip: enabled ? false : 'requires explicitly declared disposable PostgreSQL 16 and Redis services', timeout: 120000 }, async () => {
+test('REN2-22/23/129 OTP verification, email sign-in, and account recovery HTTP/PostgreSQL/Postman acceptance', { skip: enabled ? false : 'requires explicitly declared disposable PostgreSQL 16 and Redis services', timeout: 120000 }, async () => {
   assertLoopback(databaseUrl, '/renivet_ci', 'renivet_ci');
   assertLoopback(redisUrl, '/15');
   process.env.DATABASE_URL = databaseUrl;
@@ -37,7 +37,9 @@ test('REN2-22/23 OTP verification and account recovery HTTP/PostgreSQL/Postman a
   const pool = new Pool({ connectionString: databaseUrl });
   const redis = new Redis(redisUrl, { maxRetriesPerRequest: 1, connectTimeout: 1_000 });
   const token = randomUUID();
-  const emails = ['postman', 'wrong', 'expired', 'changed', 'concurrent', 'provider'].map((label) => `${label}-${token}@example.test`);
+  const emails = ['postman', 'wrong', 'expired', 'changed', 'concurrent', 'provider', 'email-login', 'email-login-postman', 'provider-extra'].map((label) => `${label}-${token}@example.test`);
+  // Only seed verification fixtures here. Login and provider-failure users are inserted separately.
+  const pendingEmails = emails.slice(0, 6);
   const recoveryEmail = `recovery-${token}@example.test`;
   const sent = [];
   let providerFails = false;
@@ -62,15 +64,29 @@ test('REN2-22/23 OTP verification and account recovery HTTP/PostgreSQL/Postman a
     await redis.ping();
     const seeded = await pool.query(
       `INSERT INTO identity.users (email, state) SELECT contact.email, 'pending_verification' FROM unnest($1::text[]) AS contact(email) RETURNING id, email`,
-      [emails],
+      [pendingEmails],
     );
-    userIds = seeded.rows.map((row) => row.id);
+    // PostgreSQL RETURNING does not promise the input array order.
+    const seededIdsByEmail = new Map(seeded.rows.map((row) => [row.email, row.id]));
+    userIds = pendingEmails.map((email) => seededIdsByEmail.get(email));
+    assert.ok(userIds.every(Boolean), 'each verification fixture must have its own seeded identity');
     const recoverySeed = await pool.query(
       `INSERT INTO identity.users (email, state, email_verified_at) VALUES ($1, 'active', now()) RETURNING id`,
       [recoveryEmail],
     );
     const recoveryUserId = recoverySeed.rows[0].id;
     userIds.push(recoveryUserId);
+    const emailLoginSeed = await pool.query(
+      "INSERT INTO identity.users (email, state, email_verified_at) VALUES ($1, 'active', now()) RETURNING id",
+      [emails[6]],
+    );
+    const emailLoginUserId = emailLoginSeed.rows[0].id;
+    userIds.push(emailLoginUserId);
+    const postmanEmailLoginSeed = await pool.query(
+      "INSERT INTO identity.users (email, state, email_verified_at) VALUES ($1, 'active', now()) RETURNING id",
+      [emails[7]],
+    );
+    userIds.push(postmanEmailLoginSeed.rows[0].id);
     const oldPassword = 'synthetic old recovery passphrase';
     const newPassword = 'long-reset-password-2026';
     const oldPasswordHash = await new PasswordHashService().hash(oldPassword);
@@ -125,6 +141,7 @@ test('REN2-22/23 OTP verification and account recovery HTTP/PostgreSQL/Postman a
       'run', 'postman/collections/renivet-backend-otp.postman_collection.json',
       '--env-var', `apiBaseUrl=${base}`,
       '--env-var', `otpDestination=${emails[0]}`,
+      '--env-var', `emailLogin=${emails[7]}`,
       '--env-var', 'otpCode=123456',
       '--env-var', `recoveryEmail=${recoveryEmail}`,
       '--env-var', `recoveryPassword=${newPassword}`,
@@ -210,6 +227,47 @@ test('REN2-22/23 OTP verification and account recovery HTTP/PostgreSQL/Postman a
     });
     assert.equal(replayResponse.status, 401, 'the login OTP cannot be replayed');
 
+    const emailLoginIssue = await fetch(`${base}/auth/challenges`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ channel: 'email', purpose: 'email_login', destination: emails[6] }),
+    });
+    const emailLoginChallenge = await emailLoginIssue.json();
+    assert.equal(emailLoginIssue.status, 202);
+    assert.equal(sent.at(-1).purpose, 'email_login', 'email sign-in uses its own purpose-bound message');
+    const emailLoginVerify = await fetch(`${base}/auth/challenges/${emailLoginChallenge.challengeId}/verify`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ purpose: 'email_login', code: '123456' }),
+    });
+    assert.equal(emailLoginVerify.status, 200);
+    assert.deepEqual(await emailLoginVerify.json(), { authenticationState: 'authenticated', user: { id: emailLoginUserId } });
+    const emailSessionCookie = emailLoginVerify.headers.get('set-cookie');
+    assert.match(emailSessionCookie, /^__Host-renivet_session=[A-Za-z0-9_-]{43}; Path=\//);
+    const emailRawSession = emailSessionCookie.match(/__Host-renivet_session=([A-Za-z0-9_-]{43})/)[1];
+    const emailSessionHash = require('node:crypto').createHash('sha256').update(emailRawSession).digest('hex');
+    const emailSessionRow = await pool.query('SELECT user_id FROM identity.user_sessions WHERE token_hash=$1', [emailSessionHash]);
+    assert.equal(emailSessionRow.rows[0].user_id, emailLoginUserId, 'email sign-in stores only the opaque session digest');
+    const emailSessionRead = await fetch(`${base}/auth/session`, { headers: { cookie: emailSessionCookie.split(';')[0] } });
+    assert.equal(emailSessionRead.status, 200, 'the email OTP session authenticates through the normal session endpoint');
+    assert.equal((await emailSessionRead.json()).user.id, emailLoginUserId);
+    const emailReplay = await fetch(`${base}/auth/challenges/${emailLoginChallenge.challengeId}/verify`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ purpose: 'email_login', code: '123456' }),
+    });
+    assert.equal(emailReplay.status, 401, 'the email login OTP cannot be replayed');
+    const deliveredBeforeUnknownEmail = sent.length;
+    const unknownEmailResponse = await fetch(`${base}/auth/challenges`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ channel: 'email', purpose: 'email_login', destination: `unknown-login-${token}@example.test` }),
+    });
+    assert.equal(unknownEmailResponse.status, 202, 'unknown email sign-in requests remain neutral');
+    assert.equal(sent.length, deliveredBeforeUnknownEmail, 'unknown email addresses never receive an OTP');
+    const unknownEmailChallenge = await unknownEmailResponse.json();
+    const unknownEmailVerify = await fetch(`${base}/auth/challenges/${unknownEmailChallenge.challengeId}/verify`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ purpose: 'email_login', code: '123456' }),
+    });
+    assert.equal(unknownEmailVerify.status, 401, 'neutral unknown-email response cannot create a session');
+
     async function issue(email) {
       const response = await fetch(`${base}/auth/challenges`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
@@ -266,7 +324,12 @@ test('REN2-22/23 OTP verification and account recovery HTTP/PostgreSQL/Postman a
     assert.deepEqual(Object.keys(await unknownResponse.json()).sort(), ['challengeId', 'status']);
     assert.equal(sent.length, unknownSentBefore, 'unknown identity must not cause provider delivery');
 
-    const wrongPurposeId = await issue(emails[1]);
+    // The preceding verification/replacement race can leave emails[1] verified.
+    // Use a separate pending identity so both legal race outcomes remain testable.
+    const wrongPurposeEmail = `wrong-purpose-${token}@example.test`;
+    const wrongPurposeUser = await pool.query("INSERT INTO identity.users (email,state) VALUES ($1,'pending_verification') RETURNING id", [wrongPurposeEmail]);
+    userIds.push(wrongPurposeUser.rows[0].id);
+    const wrongPurposeId = await issue(wrongPurposeEmail);
     assert.equal((await verify(wrongPurposeId, '123456', 'phone_verification')).status, 401);
     assert.equal((await verify(wrongPurposeId)).status, 200, 'wrong purpose must not consume the valid challenge');
 
@@ -295,7 +358,7 @@ test('REN2-22/23 OTP verification and account recovery HTTP/PostgreSQL/Postman a
 
     providerFails = true;
     // The contact is already verified, so use a fresh disposable identity.
-    const providerEmail = emails[6] ?? `provider-extra-${token}@example.test`;
+    const providerEmail = emails[8];
     const providerUser = await pool.query("INSERT INTO identity.users (email,state) VALUES ($1,'pending_verification') RETURNING id", [providerEmail]);
     userIds.push(providerUser.rows[0].id);
     const failedDelivery = await fetch(`${base}/auth/challenges`, {

@@ -147,17 +147,17 @@ export function parseVariantIfMatch(value: string | string[] | undefined): numbe
   return parseProductIfMatch(value);
 }
 
-function normalizeVariantOptions(value: unknown): Record<string, string> {
+function normalizeVariantOptions(value: unknown): Record<string, unknown> {
   if (!isRecord(value) || Object.keys(value).length === 0 || Object.keys(value).length > 32) throw productError('PRODUCT_DRAFT_INVALID');
-  const options = Object.create(null) as Record<string, string>;
+  const options = Object.create(null) as Record<string, unknown>;
   for (const [rawKey, rawValue] of Object.entries(value)) {
     const key = normalizedText(rawKey, 128);
-    const optionValue = normalizedText(rawValue, 128);
-    if (!key || !optionValue || Object.hasOwn(options, key)) throw productError('PRODUCT_DRAFT_INVALID');
+    const optionValue = typeof rawValue === 'string' ? normalizedText(rawValue, 128) : rawValue;
+    if (!key || optionValue === null || optionValue === undefined || Object.hasOwn(options, key)) throw productError('PRODUCT_DRAFT_INVALID');
     options[key] = optionValue;
   }
-  try { canonicalizeOptionSignature(options); } catch { throw productError('PRODUCT_DRAFT_INVALID'); }
-  return Object.fromEntries(Object.entries(options).sort(([left], [right]) => left.localeCompare(right)));
+  try { return JSON.parse(canonicalizeOptionSignature(options)) as Record<string, unknown>; }
+  catch { throw productError('PRODUCT_DRAFT_INVALID'); }
 }
 
 function productError(code: string, details?: Record<string, unknown>): Error & { code: string; details?: Record<string, unknown> } {

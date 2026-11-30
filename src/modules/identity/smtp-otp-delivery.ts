@@ -52,10 +52,12 @@ function minutes(expiresInSeconds: number): string {
 function messageContent(message: OtpDeliveryMessage): { subject: string; text: string; html: string } {
   const duration = minutes(message.expiresInSeconds);
   const verification = message.purpose === 'email_verification';
-  const action = verification ? 'verify your email address' : 'reset your Renivet password';
-  const subject = verification ? 'Your Renivet verification code' : 'Your Renivet password reset code';
+  const login = message.purpose === 'email_login';
+  const action = verification ? 'verify your email address' : login ? 'sign in to your Renivet account' : 'reset your Renivet password';
+  const subject = verification ? 'Your Renivet verification code' : login ? 'Your Renivet sign-in code' : 'Your Renivet password reset code';
   const text = `Use ${message.code} to ${action}. This code expires in ${duration}. If you did not request this, you can ignore this email.`;
-  const html = `<!doctype html><html lang="en"><body style="margin:0;background:#f4f4ee;color:#14251f;font-family:Arial,Helvetica,sans-serif;padding:32px 16px"><main style="box-sizing:border-box;margin:0 auto;max-width:520px;background:#fff;border:1px solid #dce3dc;border-radius:16px;padding:32px"><p style="margin:0 0 20px;color:#17483b;font-weight:700;letter-spacing:.12em;text-transform:uppercase">Renivet</p><h1 style="font-size:24px;line-height:1.3;margin:0 0 12px">${verification ? 'Verify your email' : 'Reset your password'}</h1><p style="font-size:16px;line-height:1.6;margin:0 0 24px">Use this one-time code to ${action}.</p><p style="background:#f4f6f1;border-radius:10px;color:#17483b;font-size:30px;font-weight:700;letter-spacing:.24em;margin:0 0 18px;padding:18px;text-align:center">${message.code}</p><p style="color:#58675f;font-size:14px;line-height:1.6;margin:0">This code expires in ${duration}. If you did not request this, you can ignore this email.</p></main></body></html>`;
+  const heading = verification ? 'Verify your email' : login ? 'Sign in to Renivet' : 'Reset your password';
+  const html = `<!doctype html><html lang="en"><body style="margin:0;background:#f4f4ee;color:#14251f;font-family:Arial,Helvetica,sans-serif;padding:32px 16px"><main style="box-sizing:border-box;margin:0 auto;max-width:520px;background:#fff;border:1px solid #dce3dc;border-radius:16px;padding:32px"><p style="margin:0 0 20px;color:#17483b;font-weight:700;letter-spacing:.12em;text-transform:uppercase">Renivet</p><h1 style="font-size:24px;line-height:1.3;margin:0 0 12px">${heading}</h1><p style="font-size:16px;line-height:1.6;margin:0 0 24px">Use this one-time code to ${action}.</p><p style="background:#f4f6f1;border-radius:10px;color:#17483b;font-size:30px;font-weight:700;letter-spacing:.24em;margin:0 0 18px;padding:18px;text-align:center">${message.code}</p><p style="color:#58675f;font-size:14px;line-height:1.6;margin:0">This code expires in ${duration}. If you did not request this, you can ignore this email.</p></main></body></html>`;
   return { subject, text, html };
 }
 
@@ -94,7 +96,7 @@ export class SmtpOtpDelivery implements OtpDeliveryPort {
 
   availableFor(channel: OtpDeliveryMessage['channel'], purpose: OtpDeliveryMessage['purpose']): boolean {
     return this.isConfigured && channel === 'email'
-      && (purpose === 'email_verification' || purpose === 'password_recovery');
+      && (purpose === 'email_verification' || purpose === 'email_login' || purpose === 'password_recovery');
   }
 
   async send(message: OtpDeliveryMessage, signal?: AbortSignal): Promise<void> {

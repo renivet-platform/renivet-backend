@@ -114,8 +114,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Request a verification, phone registration/sign-in, or recovery challenge
-         * @description Public operation with no authentication or permission requirement. Creates a short-lived one-use challenge for an eligible contact and purpose. phone_registration creates a pending, passwordless phone account and activates it plus creates a first-party session only after correct verification. Existing/ineligible phone numbers receive a neutral accepted response and no usable registration challenge. phone_login is available only for active accounts with an already verified phone. Password recovery is available only to an active account with verified email and an active password credential. Email requires complete SMTP configuration; phone requires complete Fast2SMS DLT configuration. Missing provider configuration sends no message. Verification: REN2-22 and REN2-23; phone-only registration: REN2-110.
+         * Request a verification, email/phone sign-in, phone registration, or recovery challenge
+         * @description Public operation with no authentication or permission requirement. Creates a short-lived one-use challenge for an eligible contact and purpose. email_login is available only for active accounts with an already verified email; unknown/ineligible addresses receive a neutral accepted response with no usable challenge. phone_registration creates a pending, passwordless phone account and activates it plus creates a first-party session only after correct verification. Existing/ineligible phone numbers receive a neutral accepted response and no usable registration challenge. phone_login is available only for active accounts with an already verified phone. Password recovery is available only to an active account with verified email and an active password credential. Email requires a configured purpose-compatible transactional adapter; phone requires complete Fast2SMS DLT configuration. Missing provider configuration sends no message. Verification: REN2-22, REN2-23, REN2-129; phone-only registration: REN2-110.
          */
         post: operations["createOtpChallenge"];
         delete?: never;
@@ -478,6 +478,23 @@ export interface paths {
         };
         /** List submitted frozen catalog revisions for global reviewers */
         get: operations["listAdminQcReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reviews/catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List authorised catalogue products, review status and counts */
+        get: operations["listAdminReviewCatalogue"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1395,7 +1412,7 @@ export interface components {
              * @example email_verification
              * @enum {string}
              */
-            purpose: "email_verification" | "phone_verification" | "phone_login" | "phone_registration" | "password_recovery";
+            purpose: "email_verification" | "email_login" | "phone_verification" | "phone_login" | "phone_registration" | "password_recovery";
             /**
              * @description Email address or E.164 phone number. The requested channel and purpose must match.
              * @example buyer@example.test
@@ -1420,7 +1437,7 @@ export interface components {
              * @example email_verification
              * @enum {string}
              */
-            purpose: "email_verification" | "phone_verification" | "phone_login" | "phone_registration" | "password_recovery";
+            purpose: "email_verification" | "email_login" | "phone_verification" | "phone_login" | "phone_registration" | "password_recovery";
             /**
              * @description Six-digit synthetic example. Real codes are delivered out of band.
              * @example 123456
@@ -1569,6 +1586,37 @@ export interface components {
         AdminReviewQueueResponseDto: {
             items?: components["schemas"]["AdminReviewItemDto"][];
         };
+        CatalogueReviewRowDto: {
+            /** Format: uuid */
+            productId: string;
+            brandName: string;
+            categoryLabel: string;
+            title: string;
+            styleCode: string;
+            /** @enum {string} */
+            publicationState: "DRAFT" | "INCOMPLETE" | "PENDING_REVIEW" | "APPROVED" | "PUBLISHED" | "RE_REVIEW" | "REJECTED" | "RESTRICTED" | "ARCHIVED";
+            /** Format: uuid */
+            revisionId: string | null;
+            skuCount: number;
+            available: number | null;
+        };
+        CatalogueReviewBrandDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        CatalogueReviewSummaryDto: {
+            products: number;
+            published: number;
+            pending: number;
+            draft: number;
+        };
+        CatalogueReviewResponseDto: {
+            items: components["schemas"]["CatalogueReviewRowDto"][];
+            brands: components["schemas"]["CatalogueReviewBrandDto"][];
+            summary: components["schemas"]["CatalogueReviewSummaryDto"];
+            total: number;
+        };
         TaxonomyActionReceiptDto: {
             /** Format: uuid */
             id: string;
@@ -1622,6 +1670,7 @@ export interface components {
             required: boolean;
             condition?: Record<string, never> | null;
             allowedValues?: string[];
+            unitCode?: string;
             /** Format: uuid */
             schemaVersionId?: string;
             validatorVersion?: string;
@@ -2914,6 +2963,32 @@ export interface operations {
             };
         };
     };
+    listAdminReviewCatalogue: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+                sort?: "newest" | "name" | "name-desc" | "brand" | "brand-desc" | "category" | "category-desc" | "status" | "status-desc" | "skus" | "skus-desc" | "available" | "available-desc";
+                brandId?: string;
+                status?: "DRAFT" | "INCOMPLETE" | "PENDING_REVIEW" | "APPROVED" | "PUBLISHED" | "RE_REVIEW" | "REJECTED" | "RESTRICTED" | "ARCHIVED";
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogueReviewResponseDto"];
+                };
+            };
+        };
+    };
     listAdminPriceReviews: {
         parameters: {
             query?: {
@@ -3891,7 +3966,7 @@ export interface operations {
                     variants?: {
                         sku: string;
                         options: {
-                            [key: string]: string;
+                            [key: string]: unknown;
                         };
                         weightG?: number;
                     }[];
@@ -4061,7 +4136,7 @@ export interface operations {
                             brandId: string;
                             sku: string;
                             options: {
-                                [key: string]: string;
+                                [key: string]: unknown;
                             };
                             variantState: string;
                             rowVersion: number;
@@ -4211,7 +4286,7 @@ export interface operations {
                             brandId: string;
                             sku: string;
                             options: {
-                                [key: string]: string;
+                                [key: string]: unknown;
                             };
                             variantState: string;
                             priceVersions?: {
@@ -4387,7 +4462,7 @@ export interface operations {
                 "application/json": {
                     sku: string;
                     options: {
-                        [key: string]: string;
+                        [key: string]: unknown;
                     };
                     weightG?: number;
                 };
@@ -4679,7 +4754,7 @@ export interface operations {
             content: {
                 "application/json": {
                     options?: {
-                        [key: string]: string;
+                        [key: string]: unknown;
                     };
                     weightG?: number;
                     gtin?: string | null;

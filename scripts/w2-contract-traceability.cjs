@@ -92,6 +92,26 @@ function compareOperationContracts(expected, actual, expectedSpec, actualSpec, e
   }
   const expectedResponses = resolveReference(expected.responses ?? {}, expectedSpec ?? {});
   const actualResponses = resolveReference(actual.responses ?? {}, actualSpec ?? {});
+  const isTypedVariantContract = ['createBrandProduct', 'createProductVariant', 'updateProductVariant'].includes(expected.operationId);
+  const allowTypedVariantValues = (root) => {
+    let found = 0;
+    const visit = (node) => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) { node.forEach(visit); return; }
+      const properties = node.properties;
+      if (properties?.options) {
+        const optionSchema = properties.options;
+        const baseline = optionSchema.type === 'object'
+          && JSON.stringify(normalizeContract(optionSchema.additionalProperties)) === JSON.stringify(normalizeContract({ type: 'string' }));
+        const valid = optionSchema.type === 'object' && (optionSchema.additionalProperties === true || baseline);
+        if (!valid) errors.push(`${expected.operationId}: typed variant options must use a JSON object validated against the pinned category schema`);
+        else { optionSchema.additionalProperties = { type: 'string' }; found += 1; }
+      }
+      Object.values(node).forEach(visit);
+    };
+    visit(root);
+    return found;
+  };
   const isTaxonomyRead = ['listCategories', 'getCategoryAttributes', 'getCategorySchemaVersion'].includes(expected.operationId);
   const isProductRead = ['listBrandProducts', 'getBrandProduct'].includes(expected.operationId);
   const expectedCodes = Object.keys(expectedResponses).sort();
@@ -160,6 +180,30 @@ function compareOperationContracts(expected, actual, expectedSpec, actualSpec, e
           }
         }
       }
+      if (isTaxonomyRead && code === '200') {
+        // REN2-124 needs the canonical measurement unit to render and persist
+        // typed category values. Permit only this optional taxonomy read field.
+        const responseSchema = actualResponse.content?.['application/json']?.schema;
+        const visit = (node) => {
+          if (!node || typeof node !== 'object') return;
+          if (Array.isArray(node)) { node.forEach(visit); return; }
+          const properties = node.properties;
+          if (properties && Object.hasOwn(properties, 'unitCode')) {
+            const field = properties.unitCode;
+            const valid = JSON.stringify(normalizeContract(field))
+              === JSON.stringify(normalizeContract({ type: 'string', maxLength: 32 }))
+              && !node.required?.includes('unitCode');
+            if (!valid) errors.push(`${expected.operationId}: unitCode extension must be an optional string of at most 32 characters`);
+            else delete properties.unitCode;
+          }
+          Object.values(node).forEach(visit);
+        };
+        visit(responseSchema);
+      }
+      if (expected.operationId === 'getBrandProduct' && code === '200') {
+        const schema = actualResponse.content?.['application/json']?.schema;
+        if (allowTypedVariantValues(schema) === 0) errors.push(`${expected.operationId}: typed variant options extension is missing`);
+      }
       if (isTaxonomyRead) {
         for (const name of ['ETag', 'Cache-Control']) delete expectedResponse.headers?.[name];
         for (const name of ['ETag', 'Cache-Control']) delete actualResponse.headers?.[name];
@@ -167,12 +211,18 @@ function compareOperationContracts(expected, actual, expectedSpec, actualSpec, e
       if (actualResponse.headers && Object.keys(actualResponse.headers).length === 0) delete actualResponse.headers;
       if (expectedResponse.headers && Object.keys(expectedResponse.headers).length === 0) delete expectedResponse.headers;
     }
+    if (expected.operationId === 'updateBrandProduct' && code === '200') {
+      allowTypedVariantValues(actualResponse.content?.['application/json']?.schema);
+    }
     if (JSON.stringify(normalizeContract(expectedResponse)) !== JSON.stringify(normalizeContract(actualResponse))) {
       errors.push(`response ${code} schema/headers differ`);
     }
   }
   const expectedBody = normalizeContract(resolveReference(expected.requestBody ?? null, expectedSpec ?? {}));
   const actualBody = normalizeContract(resolveReference(actual.requestBody ?? null, actualSpec ?? {}));
+  if (isTypedVariantContract && allowTypedVariantValues(actualBody) === 0) {
+    errors.push(`${expected.operationId}: typed variant options extension is missing`);
+  }
   if (JSON.stringify(expectedBody) !== JSON.stringify(actualBody)) errors.push('request DTO contract differs');
   let expectedParametersRaw = effectiveParameters(expectedSpec ?? {}, expectedPathItem, expected);
   let actualParametersRaw = effectiveParameters(actualSpec ?? {}, actualPathItem, actual);

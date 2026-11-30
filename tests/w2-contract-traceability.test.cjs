@@ -44,6 +44,32 @@ test('REN2-82 implemented media import routes stay out of live OpenAPI until run
   assert.deepEqual(validate(candidateSpec, manifest, activeSpec, { requireLinkedPullRequest: false }), []);
 });
 
+test('REN2-124 allows only the optional canonical measurement unit on taxonomy reads', () => {
+  assert.deepEqual(validate(), []);
+  assert.deepEqual(activeSpec.components.schemas.AttributeDefinitionDto.properties.unitCode, { type: 'string', maxLength: 32 });
+  const malformed = structuredClone(activeSpec);
+  malformed.components.schemas.AttributeDefinitionDto.properties.unitCode = { type: 'integer' };
+  assert.ok(validate(candidateSpec, traceability, malformed).some((error) => /unitCode extension must be an optional string/.test(error)));
+});
+
+test('REN2-124 permits typed variant values only through category-validated option objects', () => {
+  assert.deepEqual(validate(), []);
+  const productCreate = activeSpec.paths['/api/v1/brands/{brandId}/products'].post;
+  const findOptions = (node) => {
+    if (!node || typeof node !== 'object') return null;
+    if (Array.isArray(node)) return node.map(findOptions).find(Boolean) ?? null;
+    if (node.properties?.sku && node.properties?.options) return node.properties.options;
+    for (const nested of Object.values(node)) { const found = findOptions(nested); if (found) return found; }
+    return null;
+  };
+  const options = findOptions(productCreate.requestBody);
+  assert.deepEqual(options, { type: 'object', additionalProperties: true });
+  const malformed = structuredClone(activeSpec);
+  const malformedOptions = findOptions(malformed.paths['/api/v1/brands/{brandId}/products'].post.requestBody);
+  malformedOptions.additionalProperties = { type: 'integer' };
+  assert.ok(validate(candidateSpec, traceability, malformed).some((error) => /typed variant options must use a JSON object/.test(error)));
+});
+
 test('REN2-52 requires owner, source, test and PR traceability for every operation', () => {
   const broken = structuredClone(traceability);
   broken.operations[0].ownerIssue = null;
