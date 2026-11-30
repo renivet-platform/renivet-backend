@@ -23,13 +23,14 @@ databases, or claim release readiness.
   required isolated browser session/provider procedure is not configured here.
 - Live email/SMS provider delivery, replay/rate-limit and destination-preserving
   session checks remain NOT EXECUTED; no provider credentials were invented.
-- REN2-122 document/bank evidence remains blocked by the owner-approved
-  retention/access policy dependency REN2-108.
-- REN2-126 import confirmation/recovery remains blocked by canonical import
-  engine REN2-44; REN2-127 consequently remains downstream.
-- REN2-128 remains open until the independent prerequisite issues REN2-102,
-  REN2-103, REN2-104 and REN2-107 supply their authorized security, schema,
-  real-API and activation-gate evidence.
+- REN2-108, REN2-44, REN2-102, REN2-103, REN2-104 and REN2-107 are now marked
+  Done in Linear. Their merged implementation is present on `origin/main`, but
+  this run did not recreate their owner acceptance evidence.
+- REN2-122 document/bank evidence and REN2-126 import confirmation/recovery
+  remain incomplete in this epic branch; REN2-127 remains downstream.
+- REN2-128 remains open until its cross-slice browser and recovery evidence is
+  actually executed and attached, even though its prerequisite issues are
+  marked Done.
 
 No runtime implementation was added by this evidence record. No migration was
 applied to a shared database, and no feature gate or security control was
