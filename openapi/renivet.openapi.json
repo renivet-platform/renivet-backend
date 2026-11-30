@@ -12295,22 +12295,6 @@
         "x-renivet-permission": "imports.write"
       }
     },
-    "/api/v1/storefront/home": {
-      "get": {
-        "operationId": "getHome",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Read currently eligible public campaigns",
-        "tags": [
-          "Campaigns"
-        ],
-        "x-renivet-implementation-wave": "W3"
-      }
-    },
     "/api/v1/storefront/campaigns/{campaignId}/image": {
       "get": {
         "operationId": "CampaignController_image",
@@ -12645,6 +12629,502 @@
           "default": "deferred",
           "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         }
+      }
+    },
+    "/api/v1/storefront/home": {
+      "get": {
+        "operationId": "getHome",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Read eligible campaigns, related products and consent-scoped recent items",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      }
+    },
+    "/api/v1/storefront/policies": {
+      "get": {
+        "operationId": "listPolicies",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List only approved and effective public policy versions",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      }
+    },
+    "/api/v1/storefront/personalization": {
+      "get": {
+        "operationId": "getPersonalization",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Read the authenticated account recent history and consent state",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      },
+      "delete": {
+        "operationId": "withdrawPersonalizationConsent",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Withdraw consent and delete account personalization history",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      }
+    },
+    "/api/v1/storefront/personalization/consent": {
+      "post": {
+        "operationId": "setPersonalizationConsent",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Grant or withdraw personalized recent-history collection",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      }
+    },
+    "/api/v1/storefront/recent/views": {
+      "post": {
+        "operationId": "recordRecentView",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Record a consented account-scoped published product view",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      }
+    },
+    "/api/v1/storefront/recent/searches": {
+      "post": {
+        "operationId": "recordRecentSearch",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Record a consented account-scoped recent search",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      }
+    },
+    "/api/v1/storefront/recent": {
+      "delete": {
+        "operationId": "clearRecentHistory",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Delete the authenticated account recent history",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3"
+      }
+    },
+    "/api/v1/admin/policies": {
+      "get": {
+        "operationId": "listPolicyDrafts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "List policy drafts and immutable versions",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-permission": "policy.view"
+      },
+      "post": {
+        "operationId": "createPolicyDraft",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Create an editable policy draft",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-mfa-enforcement": {
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
+        },
+        "x-renivet-permission": "policy.create"
+      }
+    },
+    "/api/v1/admin/policies/{policyId}": {
+      "patch": {
+        "operationId": "updatePolicyDraft",
+        "parameters": [
+          {
+            "name": "policyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Edit a draft policy with compare-and-swap",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-mfa-enforcement": {
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
+        },
+        "x-renivet-permission": "policy.update"
+      }
+    },
+    "/api/v1/admin/policies/{policyId}/preview": {
+      "get": {
+        "operationId": "previewPolicyDraft",
+        "parameters": [
+          {
+            "name": "policyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Preview a policy draft without publishing it",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-permission": "policy.preview"
+      }
+    },
+    "/api/v1/admin/policies/{policyId}/approve": {
+      "post": {
+        "operationId": "approvePolicy",
+        "parameters": [
+          {
+            "name": "policyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Approve a draft policy version",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-mfa-enforcement": {
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
+        },
+        "x-renivet-permission": "policy.approve"
+      }
+    },
+    "/api/v1/admin/policies/{policyId}/publish": {
+      "post": {
+        "operationId": "publishPolicy",
+        "parameters": [
+          {
+            "name": "policyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Publish an approved policy version",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-mfa-enforcement": {
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
+        },
+        "x-renivet-permission": "policy.publish"
+      }
+    },
+    "/api/v1/admin/policies/{policyId}/archive": {
+      "post": {
+        "operationId": "archivePolicy",
+        "parameters": [
+          {
+            "name": "policyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Archive a policy version",
+        "tags": [
+          "Storefront"
+        ],
+        "x-renivet-implementation-wave": "W3",
+        "x-renivet-mfa-enforcement": {
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
+        },
+        "x-renivet-permission": "policy.archive"
       }
     }
   },

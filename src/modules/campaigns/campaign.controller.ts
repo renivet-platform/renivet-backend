@@ -16,10 +16,6 @@ const KEY = /^[A-Za-z0-9._:-]{1,128}$/;
 export class CampaignController {
   constructor(private readonly campaigns: CampaignService, private readonly sessions: SessionService, private readonly config: ConfigService) {}
 
-  @Get('storefront/home')
-  @ApiOperation({ operationId: 'getHome', summary: 'Read currently eligible public campaigns' })
-  async home() { return this.campaigns.home(); }
-
   @Get('storefront/campaigns/:campaignId/image')
   @ApiParam({ name: 'campaignId', format: 'uuid' })
   async image(@Param('campaignId') id: string, @Res() response: ImageResponse) { const value = await this.campaigns.image(id); response.type(value.mimeType); return response.send(value.bytes); }
