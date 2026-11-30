@@ -386,6 +386,13 @@
       "when": 1796126400000,
       "tag": "0054_ren2_147_recent_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1796126401000,
+      "tag": "0055_ren2_176_w3_commerce_foundation",
+      "breakpoints": true
     }
   ]
 }
