@@ -49,8 +49,28 @@ const pool = new Pool({ connectionString: databaseUrl, max: 4, connectionTimeout
         [brand.id, variantId, location, 12 + index, index % 4 === 0 ? 1 : 0, index % 3, 1],
       );
     }
+    const applicationCount = Number((await client.query(
+      "SELECT count(*)::int AS count FROM brands.brands WHERE slug LIKE 'ren2-117-synthetic-application-%'",
+    )).rows[0].count);
+    for (let index = applicationCount; index < 8; index += 1) {
+      const applicantId = randomUUID();
+      const applicationBrandId = randomUUID();
+      const suffix = String(index + 1).padStart(2, '0');
+      await client.query(
+        "INSERT INTO identity.users(id,email,display_name,state,email_verified_at) VALUES($1,$2,$3,'active',now())",
+        [applicantId, `synthetic-applicant-${suffix}@renivet-parity.example.test`, `Synthetic applicant ${suffix}`],
+      );
+      await client.query(
+        "INSERT INTO brands.brands(id,slug,legal_name,display_name,onboarding_state) VALUES($1,$2,$3,$4,'pending')",
+        [applicationBrandId, `ren2-117-synthetic-application-${suffix}`, `Synthetic application legal entity ${suffix}`, `Synthetic Brand Request ${suffix}`],
+      );
+      await client.query(
+        "INSERT INTO brands.brand_memberships(brand_id,user_id,membership_state,invited_by_id) VALUES($1,$2,'pending',NULL)",
+        [applicationBrandId, applicantId],
+      );
+    }
     await client.query('COMMIT');
-    console.log(`Synthetic catalogue now contains ${Math.max(existing, target)} products.`);
+    console.log(`Synthetic catalogue now contains ${Math.max(existing, target)} products and ${Math.max(applicationCount, 8)} pending brand applications.`);
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;
