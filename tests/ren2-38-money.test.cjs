@@ -12,6 +12,16 @@ test('REN2-38 exact INR conversion and bounds', () => {
   assert.throws(() => money.sumPaise([9223372036854775807n, 1n]));
 });
 
+test('REN2-38 parsers reject non-string values without coercion', () => {
+  let coerced = false;
+  const object = { toString() { coerced = true; return '12'; } };
+  for (const value of [0, 12, Number.MAX_SAFE_INTEGER + 1, 12n, null, undefined, true, object, ['12'], new String('12')]) {
+    assert.throws(() => money.parsePaise(value), TypeError);
+    assert.throws(() => money.rupeesToPaise(value), TypeError);
+  }
+  assert.equal(coerced, false, 'input objects must not be coerced');
+});
+
 test('REN2-38 deterministic exact allocation and conservation', () => {
   const result = money.allocatePaise(100n, ['c', 'a', 'b'].map(id => ({ id, weight: 1n })));
   assert.deepEqual(Object.fromEntries(result.map(x => [x.id, x.amount])), { c: 33n, a: 34n, b: 33n });

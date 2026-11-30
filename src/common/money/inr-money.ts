@@ -7,12 +7,12 @@ function bounded(value: bigint): bigint {
 }
 
 export function parsePaise(value: string): bigint {
-  if (!/^(0|[1-9][0-9]*)$/.test(value) || value.length > 19) throw new TypeError('Expected canonical integer paise string');
+  if (typeof value !== 'string' || !/^(0|[1-9][0-9]*)$/.test(value) || value.length > 19) throw new TypeError('Expected canonical integer paise string');
   return bounded(BigInt(value));
 }
 
 export function rupeesToPaise(value: string): bigint {
-  if (!/^(0|[1-9][0-9]*)(\.[0-9]{1,2})?$/.test(value) || value.length > 22) throw new TypeError('Expected non-negative rupees with at most two decimal places');
+  if (typeof value !== 'string' || !/^(0|[1-9][0-9]*)(\.[0-9]{1,2})?$/.test(value) || value.length > 22) throw new TypeError('Expected non-negative rupees with at most two decimal places');
   const [whole, fraction = ''] = value.split('.');
   return bounded(BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0')));
 }
