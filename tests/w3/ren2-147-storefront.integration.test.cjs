@@ -46,6 +46,7 @@ test('REN2-147 migration preserves policy immutability, permissions and account-
     let blocked = false;
     try {
       for (let attempt = 0; attempt < 100; attempt++) {
+        await client.query('SELECT pg_stat_clear_snapshot()');
         const locks = await client.query("SELECT 1 FROM pg_stat_activity WHERE pid<>pg_backend_pid() AND wait_event_type='Lock' AND query LIKE '%customer_privacy_consents%'");
         if (locks.rowCount > 0) { blocked = true; break; }
         await new Promise(resolve => setTimeout(resolve, 10));
