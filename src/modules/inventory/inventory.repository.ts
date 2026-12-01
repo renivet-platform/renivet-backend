@@ -12,6 +12,12 @@ export interface StockBalance {
   safety_buffer: string; row_version: string; suspended: boolean;
 }
 type StockActorContext = { brandId: string; userId?: string };
+export type BatchAllocationInput = Readonly<{
+  admissionId: string;
+  acceptedSequence: number;
+  commandHash: string;
+  idempotencyKey: string;
+}>;
 
 const failure = (code: string, status = 422) => {
   const payload = { code, message: 'The inventory request could not be completed.' };
@@ -155,6 +161,173 @@ export class InventoryPostgresRepository {
     [variantId, JSON.stringify({ brandId: context.brandId, variantId, locationId, eventId, eventKind: 'GENESIS', sequence: 1,
       businessEffectKey: effectKey, sourceReference: `pool:${variantId}:${locationId}`, before: snapshot, after: snapshot }), `stock.${eventId}`]);
     return balance;
+  }
+
+  /**
+   * Allocate every canonical line for one REN2-159 admission in one transaction.
+   * A caller may supply the transaction client owned by the W3 orchestration
+   * layer; the wrapper transaction is only for standalone worker execution.
+   */
+  async allocateBatchTrusted(authorization: WorkerAuthorizationContext, input: BatchAllocationInput, transactionClient?: PoolClient) {
+    const run = (client: PoolClient) => this.allocateBatchTrustedOnClient(client, authorization, input);
+    return transactionClient ? run(transactionClient) : this.transaction(run);
+  }
+
+  private async allocateBatchTrustedOnClient(client: PoolClient, authorization: WorkerAuthorizationContext, input: BatchAllocationInput) {
+    const principal = authorization?.principalId;
+    if (!authorization || typeof principal !== 'string' ||
+      (!/^[a-z][a-z0-9._-]{0,127}$/.test(principal) && !uuidLike(principal)) ||
+      typeof authorization.jobId !== 'string' || !uuidLike(authorization.jobId) ||
+      typeof authorization.sourceEventId !== 'string' || !uuidLike(authorization.sourceEventId) ||
+      authorization.purpose !== 'inventory.allocate_batch_v2' ||
+      !Array.isArray(authorization.effects) || !authorization.effects.includes('inventory.allocate') ||
+      typeof authorization.authorizeEffect !== 'function') {
+      throw failure('WORKER_AUTHORIZATION_DENIED', 403);
+    }
+    if (!input || !uuidLike(input.admissionId) || !Number.isSafeInteger(input.acceptedSequence) || input.acceptedSequence < 1 ||
+      typeof input.commandHash !== 'string' || !/^[0-9a-f]{64}$/.test(input.commandHash) ||
+      typeof input.idempotencyKey !== 'string' || !/^[A-Za-z0-9._:-]{1,120}$/.test(input.idempotencyKey)) {
+      throw failure('BATCH_ALLOCATION_REQUEST_INVALID');
+    }
+
+    const admissionResult = await client.query(`SELECT id,quote_id,method,acceptance_sequence,command_hash,canonical_lines,pool_keys,state
+      FROM commerce.admission_requests WHERE id=$1 FOR UPDATE`, [input.admissionId]);
+    const admission = admissionResult.rows[0] as {
+      id: string; quote_id: string; method: string; acceptance_sequence: string; command_hash: string;
+      canonical_lines: unknown; pool_keys: string[]; state: string;
+    } | undefined;
+    if (!admission || !['ACCEPTED', 'ALLOCATING'].includes(admission.state) ||
+      Number(admission.acceptance_sequence) !== input.acceptedSequence || admission.command_hash !== input.commandHash) {
+      throw failure('ADMISSION_NOT_ELIGIBLE', 409);
+    }
+
+    const sourceResult = await client.query(`SELECT aggregate_type,aggregate_id,event_type,event_version,event_payload
+      FROM platform.outbox_events WHERE id=$1 FOR SHARE`, [authorization.sourceEventId]);
+    const source = sourceResult.rows[0] as { aggregate_type: string; aggregate_id: string; event_type: string;
+      event_version: number; event_payload: Record<string, unknown> } | undefined;
+    if (!source || source.aggregate_type !== 'checkout.order' || source.aggregate_id !== admission.id ||
+      source.event_type !== 'checkout.accepted' || Number(source.event_version) !== 2 ||
+      source.event_payload?.admissionId !== admission.id ||
+      source.event_payload?.acceptedSequence !== input.acceptedSequence ||
+      source.event_payload?.method !== admission.method ||
+      source.event_payload?.commandHash !== admission.command_hash) {
+      throw failure('WORKER_SOURCE_NOT_VERIFIED', 403);
+    }
+
+    const requestHash = digest({ admissionId: input.admissionId, acceptedSequence: input.acceptedSequence,
+      commandHash: input.commandHash, idempotencyKey: input.idempotencyKey });
+    const prior = await client.query<{ request_sha256: string; result_payload: Record<string, unknown> }>(
+      `SELECT request_sha256,result_payload FROM inventory.batch_allocation_receipts
+       WHERE admission_id=$1 AND idempotency_key=$2 FOR UPDATE`, [input.admissionId, input.idempotencyKey]);
+    if (prior.rows[0]) {
+      if (prior.rows[0].request_sha256 !== requestHash) throw failure('IDEMPOTENCY_KEY_REUSED', 409);
+      return { ...prior.rows[0].result_payload, replayed: true };
+    }
+
+    const blocked = await client.query(`SELECT 1 FROM commerce.admission_requests prior
+      WHERE prior.acceptance_sequence < $1 AND prior.state IN ('ACCEPTED','ALLOCATING')
+        AND prior.pool_keys && $2::text[]
+        AND NOT EXISTS (SELECT 1 FROM inventory.batch_allocation_receipts receipt WHERE receipt.admission_id=prior.id)
+      LIMIT 1`, [input.acceptedSequence, admission.pool_keys]);
+    if (blocked.rowCount) throw failure('ADMISSION_FIFO_HEAD_NOT_READY', 409);
+
+    const canonicalLines = Array.isArray(admission.canonical_lines) ? admission.canonical_lines as Array<Record<string, unknown>> : [];
+    if (canonicalLines.length === 0 || canonicalLines.length > 64 || !Array.isArray(admission.pool_keys) || admission.pool_keys.length === 0) {
+      throw failure('BATCH_ALLOCATION_REQUEST_INVALID');
+    }
+    const normalized = canonicalLines.map((line) => {
+      const checkoutLineId = line.checkoutLineId;
+      const brandId = line.brandId;
+      const variantId = line.variantId;
+      const locationId = line.locationId;
+      const quantity = line.quantity;
+      const poolKey = line.poolKey;
+      if (!uuidLike(checkoutLineId) || !uuidLike(brandId) || !uuidLike(variantId) || !uuidLike(locationId) ||
+        !Number.isSafeInteger(quantity) || Number(quantity) < 1 || typeof poolKey !== 'string' ||
+        poolKey !== `pool:${brandId}:${variantId}:${locationId}`) throw failure('CANONICAL_POOL_MISMATCH');
+      return { checkoutLineId, brandId, variantId, locationId, quantity: Number(quantity), poolKey };
+    });
+    const uniquePoolKeys = [...new Set(normalized.map((line) => line.poolKey))].sort();
+    if (uniquePoolKeys.length !== admission.pool_keys.length || uniquePoolKeys.some((key, index) => key !== admission.pool_keys.slice().sort()[index])) {
+      throw failure('CANONICAL_POOL_MISMATCH');
+    }
+    const brands = [...new Set(normalized.map((line) => line.brandId))];
+    for (const brandId of brands) await authorization.authorizeEffect('inventory.allocate', brandId);
+
+    const poolRows = new Map<string, StockBalance & { demand: number; lineCount: number }>();
+    for (const poolKey of uniquePoolKeys) {
+      const line = normalized.find((item) => item.poolKey === poolKey)!;
+      const product = await client.query(`SELECT v.id,v.brand_id,v.variant_state,p.publication_state,b.onboarding_state
+        FROM catalogue.product_variants v
+        JOIN catalogue.products p ON p.id=v.product_id AND p.brand_id=v.brand_id
+        JOIN brands.brands b ON b.id=v.brand_id
+        WHERE v.id=$1 AND v.brand_id=$2 AND v.variant_state='ACTIVE'
+          AND p.publication_state='PUBLISHED' AND b.onboarding_state='approved'`, [line.variantId, line.brandId]);
+      const location = await client.query<StockBalance>(`SELECT s.* FROM inventory.stock_balances s
+        JOIN inventory.stock_locations l ON l.id=s.location_id AND l.brand_id=s.brand_id AND l.active
+        WHERE s.brand_id=$1 AND s.variant_id=$2 AND s.location_id=$3 FOR UPDATE`, [line.brandId, line.variantId, line.locationId]);
+      if (!product.rowCount || !location.rows[0]) throw failure('STOCK_TARGET_NOT_FOUND', 404);
+      const demand = normalized.filter((item) => item.poolKey === poolKey).reduce((sum, item) => sum + item.quantity, 0);
+      const lineCount = normalized.filter((item) => item.poolKey === poolKey).length;
+      poolRows.set(poolKey, { ...location.rows[0], demand, lineCount });
+    }
+    for (const row of poolRows.values()) {
+      const snapshot = balanceView(row);
+      if (snapshot.suspended || snapshot.availableToSell < row.demand) throw failure('BATCH_INSUFFICIENT_STOCK', 409);
+    }
+
+    const receiptId = randomUUID();
+    const allocationResults: Array<Record<string, unknown>> = [];
+    const poolOffsets = new Map<string, number>();
+    const poolProgress = new Map<string, { allocated: number; version: number; snapshot: ReturnType<typeof balanceView> }>();
+    for (const line of normalized) {
+      const row = poolRows.get(line.poolKey)!;
+      const offset = (poolOffsets.get(line.poolKey) ?? 0) + 1;
+      poolOffsets.set(line.poolKey, offset);
+      const existingProgress = poolProgress.get(line.poolKey);
+      const before = existingProgress ? { ...existingProgress.snapshot, allocatedNotDispatched: existingProgress.allocated,
+        availableToSell: Math.max(0, existingProgress.snapshot.physical - existingProgress.snapshot.quarantine - existingProgress.snapshot.otherNonSellable
+          - existingProgress.allocated - existingProgress.snapshot.buffer), version: existingProgress.version } : balanceView(row);
+      const allocationId = randomUUID();
+      const eventId = randomUUID();
+      const balanceVersion = before.version + 1;
+      const after = { ...before, allocatedNotDispatched: before.allocatedNotDispatched + line.quantity,
+        availableToSell: before.availableToSell - line.quantity, version: balanceVersion };
+      poolProgress.set(line.poolKey, { allocated: after.allocatedNotDispatched, version: balanceVersion, snapshot: after });
+      const effectKey = `batch-allocation.${input.admissionId}.${line.checkoutLineId}`;
+      const eventHash = digest({ admissionId: input.admissionId, line, before, after, principal });
+      await client.query(`INSERT INTO inventory.stock_allocations(id,brand_id,variant_id,location_id,checkout_id,checkout_line_id,
+        accepted_sequence,quantity,allocation_state) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'ALLOCATED')`,
+      [allocationId,line.brandId,line.variantId,line.locationId,admission.id,line.checkoutLineId,input.acceptedSequence,line.quantity]);
+      await client.query(`INSERT INTO inventory.stock_events(id,brand_id,variant_id,location_id,pool_sequence,event_kind,business_effect_key,
+        payload_sha256,delta_allocated,actor_service_principal,source_event_id,before_balance,after_balance,correlation_id)
+        VALUES($1,$2,$3,$4,$5,'COMMITMENT',$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb,$13)`,
+      [eventId,line.brandId,line.variantId,line.locationId,balanceVersion,effectKey,eventHash,line.quantity,principal,authorization.sourceEventId,
+        JSON.stringify(before),JSON.stringify(after),receiptId]);
+      await client.query(`INSERT INTO inventory.stock_commitment_events(stock_event_id,brand_id,variant_id,location_id,allocation_id,
+        delta_allocated,business_effect_key,reason,balance_version_after) VALUES($1,$2,$3,$4,$5,$6,$7,'CHECKOUT_ACCEPTED_V2',$8)`,
+      [eventId,line.brandId,line.variantId,line.locationId,allocationId,line.quantity,effectKey,balanceVersion]);
+      allocationResults.push({ checkoutLineId: line.checkoutLineId, brandId: line.brandId, variantId: line.variantId,
+        locationId: line.locationId, poolKey: line.poolKey, quantity: line.quantity, allocationId, balanceVersion });
+    }
+    for (const row of poolRows.values()) {
+      const next = Number(row.allocated_not_dispatched) + row.demand;
+      const updated = await client.query(`UPDATE inventory.stock_balances SET allocated_not_dispatched=$4,row_version=$5,updated_at=now()
+        WHERE brand_id=$1 AND variant_id=$2 AND location_id=$3 AND row_version=$6 RETURNING row_version`,
+      [row.brand_id,row.variant_id,row.location_id,next,Number(row.row_version) + row.lineCount,row.row_version]);
+      if (updated.rowCount !== 1) throw failure('STOCK_VERSION_CONFLICT', 409);
+    }
+    const result = { eventType: 'checkout.allocation.eligible', eventVersion: 2, admissionId: admission.id,
+      method: admission.method, acceptedSequence: input.acceptedSequence, state: 'ALLOCATED', allocations: allocationResults };
+    await client.query(`INSERT INTO inventory.batch_allocation_receipts(id,admission_id,idempotency_key,request_sha256,command_hash,method,
+      worker_principal,state,result_payload) VALUES($1,$2,$3,$4,$5,$6,$7,'ALLOCATED',$8::jsonb)`,
+    [receiptId,admission.id,input.idempotencyKey,requestHash,input.commandHash,admission.method,principal,JSON.stringify(result)]);
+    for (const line of allocationResults) {
+      await client.query(`INSERT INTO inventory.batch_allocation_receipt_lines(receipt_id,checkout_line_id,brand_id,variant_id,location_id,
+        pool_key,quantity,allocation_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+      [receiptId,line.checkoutLineId,line.brandId,line.variantId,line.locationId,line.poolKey,line.quantity,line.allocationId]);
+    }
+    return result;
   }
 
   async openingReceipt(context: BrandAccessContext, input: {
