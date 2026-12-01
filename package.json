@@ -12,7 +12,7 @@
     "api:check": "npm run build && node scripts/check-generated-api.cjs && node scripts/check-postman-contract.cjs && node scripts/w2-contract-traceability.cjs && node scripts/w3-contract-pipeline.cjs",
     "start": "node dist/main.js",
     "lint": "eslint \"src/**/*.ts\" drizzle.config.ts",
-    "test": "node --test tests/*.test.cjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.cjs",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
@@ -59,6 +59,7 @@
   "overrides": {
     "esbuild": "^0.25.0",
     "glob": "^14.0.2",
-    "uuid": "11.1.1"
+    "uuid": "11.1.1",
+    "cross-spawn": "7.1.0"
   }
 }
