@@ -13957,7 +13957,7 @@
         ]
       }
     },
-    "/api/v1/me/orders/{orderId}/cancel": {
+    "/api/v1/me/orders/{orderId}/cancellation-requests": {
       "post": {
         "operationId": "requestCancel",
         "parameters": [

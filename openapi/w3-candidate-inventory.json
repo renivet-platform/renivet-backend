@@ -213,6 +213,14 @@
     { "operationId": "createQuote", "method": "POST", "path": "/api/v1/checkout/quotes", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
     { "operationId": "createPaymentAttempt", "method": "POST", "path": "/api/v1/checkout/payment-attempts", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/155" },
     { "operationId": "getPaymentAttempt", "method": "GET", "path": "/api/v1/checkout/payment-attempts/{attemptId}", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/155" },
-    { "operationId": "razorpayWebhook", "method": "POST", "path": "/api/v1/payments/razorpay/webhook", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/155" }
+    { "operationId": "razorpayWebhook", "method": "POST", "path": "/api/v1/payments/razorpay/webhook", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/155" },
+    { "operationId": "listOrders", "method": "GET", "path": "/api/v1/me/orders", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/159" },
+    { "operationId": "getOrder", "method": "GET", "path": "/api/v1/me/orders/{orderId}", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/159" },
+    { "operationId": "requestCancel", "method": "POST", "path": "/api/v1/me/orders/{orderId}/cancellation-requests", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/159" },
+    { "operationId": "listBrandOrders", "method": "GET", "path": "/api/v1/brands/{brandId}/orders", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/159" },
+    { "operationId": "listAdminOrders", "method": "GET", "path": "/api/v1/admin/orders", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/159" },
+    { "operationId": "getAdminOrder", "method": "GET", "path": "/api/v1/admin/orders/{orderId}", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/159" },
+    { "operationId": "listPaymentExceptions", "method": "GET", "path": "/api/v1/admin/payment-exceptions", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/159" },
+    { "operationId": "listJournals", "method": "GET", "path": "/api/v1/admin/journals", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/159" }
   ]
 }
