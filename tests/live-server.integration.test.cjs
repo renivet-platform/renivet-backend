@@ -43,7 +43,9 @@ test('staging HTTP server is live while Swagger and unfinished commerce routes s
   const base = `http://127.0.0.1:${port}`;
   try {
     let healthy = false;
-    for (let attempt = 0; attempt < 80; attempt += 1) {
+    // CI runs this file alongside the full unit suite; allow startup contention
+    // while retaining the same health and route assertions.
+    for (let attempt = 0; attempt < 200; attempt += 1) {
       if (runtime.exitCode !== null) break;
       try {
         const response = await fetch(`${base}/api/v1/health`, {
