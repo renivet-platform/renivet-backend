@@ -2149,6 +2149,49 @@
       "response": []
     },
     {
+      "name": "createPaymentAttempt",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/checkout/payment-attempts",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "checkout",
+            "payment-attempts"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/checkout/payment-attempts. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getPaymentAttempt",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/checkout/payment-attempts/{{attemptId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "checkout",
+            "payment-attempts",
+            "{{attemptId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/checkout/payment-attempts/{attemptId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
       "name": "createQuote",
       "request": {
         "method": "POST",
@@ -2406,6 +2449,28 @@
           ]
         },
         "description": "Generated from implemented OpenAPI: DELETE /api/v1/me/cart/lines/{lineId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "razorpayWebhook",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/payments/razorpay/webhook",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "payments",
+            "razorpay",
+            "webhook"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/payments/razorpay/webhook. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
       },
       "response": []
     },

@@ -136,6 +136,12 @@ jobs:
         run: |
           npm run build
           node --test tests/w3/ren2-160-batch-allocation.integration.test.cjs
+      - name: Verify REN2-155/156/157/158 payment attempt, webhook and refund schema boundaries
+        env:
+          RENIVET_TEST_DATABASE_URL: postgresql://renivet_ci:ci_disposable_only@127.0.0.1:5432/renivet_ci
+        run: |
+          npm run build
+          node --test tests/w3/ren2-155-payment-schema.integration.test.cjs
       - name: Verify REN2-66 private media lifecycle, rights, derivatives, and brand scope
         env:
           RENIVET_TEST_DATABASE_URL: postgresql://renivet_ci:ci_disposable_only@127.0.0.1:5432/renivet_ci
