@@ -2558,6 +2558,38 @@
         "description": "Generated from implemented OpenAPI: POST /api/v1/storefront/recent/views. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
       },
       "response": []
+    },
+    {
+      "name": "createCommercialQuote",
+      "request": {
+        "method": "POST",
+        "header": [{"key":"Idempotency-Key","value":"{{$guid}}"}],
+        "body": {"mode":"raw","raw":"{\"source\":\"CART\",\"variantIds\":[]}","options":{"raw":{"language":"json"}}},
+        "url": {"raw":"{{apiBaseUrl}}/api/v1/checkout/quotes/v2","host":["{{apiBaseUrl}}"],"path":["api","v1","checkout","quotes","v2"]},
+        "description": "W3 development contract: immutable synthetic commercial quote; use disposable fixtures only."
+      },
+      "response": []
+    },
+    {
+      "name": "placeCodOrder",
+      "request": {
+        "method": "POST",
+        "header": [{"key":"Idempotency-Key","value":"{{$guid}}"}],
+        "body": {"mode":"raw","raw":"{\"quoteId\":\"{{$guid}}\"}","options":{"raw":{"language":"json"}}},
+        "url": {"raw":"{{apiBaseUrl}}/api/v1/checkout/cod","host":["{{apiBaseUrl}}"],"path":["api","v1","checkout","cod"]},
+        "description": "W3 development contract: direct COD returns PENDING_ALLOCATION; no provider activation."
+      },
+      "response": []
+    },
+    {
+      "name": "listCommercialRules",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {"raw":"{{apiBaseUrl}}/api/v1/admin/commercial-rules","host":["{{apiBaseUrl}}"],"path":["api","v1","admin","commercial-rules"]},
+        "description": "W3 development contract: authorized admin commercial rules."
+      },
+      "response": []
     }
   ]
 }

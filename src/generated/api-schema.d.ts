@@ -1794,6 +1794,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/checkout/quotes/v2": {
+        parameters: { query?: never; header?: never; path?: never; cookie?: never; };
+        get?: never; put?: never; post: operations["createCommercialQuote"];
+        delete?: never; options?: never; head?: never; patch?: never; trace?: never;
+    };
+    "/api/v1/checkout/cod": {
+        parameters: { query?: never; header?: never; path?: never; cookie?: never; };
+        get?: never; put?: never; post: operations["placeCodOrder"];
+        delete?: never; options?: never; head?: never; patch?: never; trace?: never;
+    };
+    "/api/v1/admin/commercial-rules": {
+        parameters: { query?: never; header?: never; path?: never; cookie?: never; };
+        get: operations["listCommercialRules"]; put?: never; post: operations["createCommercialRule"];
+        delete?: never; options?: never; head?: never; patch?: never; trace?: never;
+    };
+    "/api/v1/admin/commercial-rules/{ruleId}/approve": {
+        parameters: { query?: never; header?: never; path: { ruleId: string; }; cookie?: never; };
+        get?: never; put?: never; post: operations["approveCommercialRule"];
+        delete?: never; options?: never; head?: never; patch?: never; trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -9107,5 +9127,28 @@ export interface operations {
                 content?: never;
             };
         };
+    };
+    createCommercialQuote: {
+        parameters: { query?: never; header: { "Idempotency-Key": string; }; path?: never; cookie?: never; };
+        requestBody?: { content: { "application/json": { source?: "CART" | "BUY_NOW"; variantIds?: string[]; addressId?: string; couponCode?: string; }; }; };
+        responses: { 201: { headers: { [name: string]: unknown; }; content?: unknown; }; };
+    };
+    placeCodOrder: {
+        parameters: { query?: never; header: { "Idempotency-Key": string; }; path?: never; cookie?: never; };
+        requestBody?: { content: { "application/json": { quoteId: string; }; }; };
+        responses: { 201: { headers: { [name: string]: unknown; }; content?: unknown; }; };
+    };
+    listCommercialRules: {
+        parameters: { query?: never; header?: never; path?: never; cookie?: never; };
+        requestBody?: never; responses: { 200: { headers: { [name: string]: unknown; }; content?: unknown; }; };
+    };
+    createCommercialRule: {
+        parameters: { query?: never; header: { "Idempotency-Key": string; }; path?: never; cookie?: never; };
+        requestBody?: { content: { "application/json": { kind: "TAX" | "COMMISSION" | "SHIPPING" | "DISCOUNT"; scope: string; config: Record<string, unknown>; effectiveFrom: string; effectiveTo?: string | null; }; }; };
+        responses: { 201: { headers: { [name: string]: unknown; }; content?: unknown; }; };
+    };
+    approveCommercialRule: {
+        parameters: { query?: never; header: { "Idempotency-Key": string; }; path: { ruleId: string; }; cookie?: never; };
+        requestBody?: never; responses: { 200: { headers: { [name: string]: unknown; }; content?: unknown; }; };
     };
 }

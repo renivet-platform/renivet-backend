@@ -13641,6 +13641,31 @@
           "Customer commerce"
         ]
       }
+    },
+    "/api/v1/checkout/quotes/v2": {
+      "post": {
+        "operationId": "createCommercialQuote",
+        "parameters": [{"name":"Idempotency-Key","required":true,"in":"header","schema":{"type":"string"}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type":"object"}}}},
+        "responses": {"201": {"description":"Immutable commercial quote created"}},
+        "security": [{"renivetSession":[]}], "tags": ["Customer commerce"]
+      }
+    },
+    "/api/v1/checkout/cod": {
+      "post": {
+        "operationId": "placeCodOrder",
+        "parameters": [{"name":"Idempotency-Key","required":true,"in":"header","schema":{"type":"string"}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type":"object","required":["quoteId"],"properties":{"quoteId":{"type":"string","format":"uuid"}}}}}},
+        "responses": {"201": {"description":"COD admission accepted pending allocation"}},
+        "security": [{"renivetSession":[]}], "tags": ["Customer commerce"]
+      }
+    },
+    "/api/v1/admin/commercial-rules": {
+      "get": {"operationId":"listCommercialRules","responses":{"200":{"description":"Commercial rules"}},"security":[{"renivetSession":[]}],"tags":["Administration"]},
+      "post": {"operationId":"createCommercialRule","parameters":[{"name":"Idempotency-Key","required":true,"in":"header","schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object"}}}},"responses":{"201":{"description":"Rule draft created"}},"security":[{"renivetSession":[]}],"tags":["Administration"]}
+    },
+    "/api/v1/admin/commercial-rules/{ruleId}/approve": {
+      "post": {"operationId":"approveCommercialRule","parameters":[{"name":"ruleId","required":true,"in":"path","schema":{"type":"string","format":"uuid"}},{"name":"Idempotency-Key","required":true,"in":"header","schema":{"type":"string"}}],"responses":{"200":{"description":"Rule approved"}},"security":[{"renivetSession":[]}],"tags":["Administration"]}
     }
   },
   "info": {
