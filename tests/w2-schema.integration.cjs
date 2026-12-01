@@ -38,6 +38,7 @@ const W2_TABLES = [
   'inventory.reconciliation_case_events', 'inventory.stock_paid_unavailable_cases',
   'inventory.checkout_pool_admission_cursors', 'inventory.checkout_admission_claims',
   'inventory.checkout_admission_proofs', 'inventory.checkout_admission_skips',
+  'inventory.batch_allocation_receipts', 'inventory.batch_allocation_receipt_lines',
 ];
 
 function disposableDatabaseUrl() {
