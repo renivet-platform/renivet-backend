@@ -13700,6 +13700,101 @@
         ]
       }
     },
+    "/api/v1/checkout/payment-attempts": {
+      "post": {
+        "operationId": "createPaymentAttempt",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Customer commerce"
+        ]
+      }
+    },
+    "/api/v1/checkout/payment-attempts/{attemptId}": {
+      "get": {
+        "operationId": "getPaymentAttempt",
+        "parameters": [
+          {
+            "name": "attemptId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Customer commerce"
+        ]
+      }
+    },
+    "/api/v1/payments/razorpay/webhook": {
+      "post": {
+        "operationId": "razorpayWebhook",
+        "parameters": [
+          {
+            "name": "X-Razorpay-Signature",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Razorpay-Event-Id",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Customer commerce"
+        ]
+      }
+    },
     "/api/v1/admin/commercial-rules": {
       "get": {
         "operationId": "listCommercialRules",

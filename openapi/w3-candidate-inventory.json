@@ -210,6 +210,9 @@
     { "operationId": "addCartLine", "method": "POST", "path": "/api/v1/me/cart/lines", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
     { "operationId": "updateCartLine", "method": "PATCH", "path": "/api/v1/me/cart/lines/{lineId}", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
     { "operationId": "removeCartLine", "method": "DELETE", "path": "/api/v1/me/cart/lines/{lineId}", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
-    { "operationId": "createQuote", "method": "POST", "path": "/api/v1/checkout/quotes", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" }
+    { "operationId": "createQuote", "method": "POST", "path": "/api/v1/checkout/quotes", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
+    { "operationId": "createPaymentAttempt", "method": "POST", "path": "/api/v1/checkout/payment-attempts", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/155" },
+    { "operationId": "getPaymentAttempt", "method": "GET", "path": "/api/v1/checkout/payment-attempts/{attemptId}", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/155" },
+    { "operationId": "razorpayWebhook", "method": "POST", "path": "/api/v1/payments/razorpay/webhook", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/155" }
   ]
 }
