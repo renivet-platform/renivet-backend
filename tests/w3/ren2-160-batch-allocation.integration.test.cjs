@@ -126,6 +126,18 @@ test('REN2-160 batch allocation is atomic, FIFO-safe, replayable and fail-closed
     assert.equal(new Set(race.map((item) => item.allocations?.[0]?.allocationId)).size, 1);
     assert.equal((await pool.query(`SELECT count(*)::integer AS count FROM inventory.stock_allocations WHERE checkout_id=$1`, [concurrent.admissionId])).rows[0].count, 1);
 
+    const mixedShortA = await catalog(`mixed-short-a-${suffix}`);
+    const mixedShortB = await catalog(`mixed-short-b-${suffix}`);
+    const mixedShortAKey = poolKey(mixedShortA.brand, mixedShortA.variant, mixedShortA.location);
+    const mixedShortBKey = poolKey(mixedShortB.brand, mixedShortB.variant, mixedShortB.location);
+    const mixedAdmission = await admission([
+      { checkoutLineId: uuid(), brandId: mixedShortA.brand, variantId: mixedShortA.variant, locationId: mixedShortA.location, quantity: 4, poolKey: mixedShortAKey },
+      { checkoutLineId: uuid(), brandId: mixedShortB.brand, variantId: mixedShortB.variant, locationId: mixedShortB.location, quantity: 1, poolKey: mixedShortBKey },
+    ], sequenceBase + 4, '5'.repeat(64));
+    await assert.rejects(repository.allocateBatchTrusted(worker(mixedShortA.brand, mixedAdmission.sourceEventId, { allowedBrands: [mixedShortB.brand] }), { admissionId: mixedAdmission.admissionId, acceptedSequence: sequenceBase + 4, commandHash: mixedAdmission.commandHash, idempotencyKey: `batch:${suffix}:mixed-short` }), (error) => error?.response?.code === 'BATCH_INSUFFICIENT_STOCK');
+    assert.equal((await pool.query(`SELECT allocated_not_dispatched FROM inventory.stock_balances WHERE brand_id IN ($1,$2) ORDER BY brand_id`, [mixedShortA.brand, mixedShortB.brand])).rows.every((row) => row.allocated_not_dispatched === '0'), true);
+    await pool.query(`UPDATE commerce.admission_requests SET state='REJECTED' WHERE id=$1`, [mixedAdmission.admissionId]);
+
     const recoveryAdmission = await admission([{ checkoutLineId: uuid(), brandId: first.brand, variantId: first.variant, locationId: first.location, quantity: 1, poolKey: firstPool }], sequenceBase + 3, '4'.repeat(64));
     await pool.query(`UPDATE inventory.stock_balances SET physical_on_hand=4,row_version=row_version+1 WHERE brand_id=$1 AND variant_id=$2 AND location_id=$3`, [first.brand, first.variant, first.location]);
     const recovered = await repository.allocateBatchTrusted(worker(first.brand, recoveryAdmission.sourceEventId), { admissionId: recoveryAdmission.admissionId, acceptedSequence: sequenceBase + 3, commandHash: recoveryAdmission.commandHash, idempotencyKey: `batch:${suffix}:recovery` });
