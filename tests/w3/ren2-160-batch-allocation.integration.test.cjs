@@ -210,7 +210,7 @@ test('REN2-160 batch allocation is atomic, FIFO-safe, replayable and fail-closed
     assert.equal(refundResult.reconciled, true);
     assert.equal(submitCalls, 0);
 
-    const redisUrl = process.env.REDIS_URL || 'redis://127.0.0.1:26379';
+    const redisUrl = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
     const redis = new Redis(redisUrl, { lazyConnect: true, maxRetriesPerRequest: 1, enableOfflineQueue: false, retryStrategy: () => null });
     try { await redis.connect(); await redis.set(`ren2:182:${suffix}`, 'fixture'); assert.equal(await redis.get(`ren2:182:${suffix}`), 'fixture'); } finally { redis.disconnect(); }
     const notificationWorker = new DurableWorker(pool, [{ consumerId: 'notifications.synthetic', eventTypes: ['order.confirmed'], authorization: { scope: 'system' }, async handle(event, client) { await client.query(`UPDATE commerce.notification_intents SET state='SENT',provider_ref=$2,attempt_count=attempt_count+1,updated_at=now() WHERE event_id=$1`, [event.id, `synthetic:${event.id}`]); } }], { maxAttempts: 3 });
