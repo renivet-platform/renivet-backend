@@ -504,6 +504,71 @@
       "response": []
     },
     {
+      "name": "listCommercialRules",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/commercial-rules",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "commercial-rules"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/admin/commercial-rules. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "createCommercialRuleDraft",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/commercial-rules",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "commercial-rules"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/commercial-rules. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "approveCommercialRule",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/commercial-rules/{{ruleId}}/approve",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "commercial-rules",
+            "{{ruleId}}",
+            "approve"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/commercial-rules/{ruleId}/approve. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
       "name": "listPolicyDrafts",
       "request": {
         "method": "GET",
@@ -2063,6 +2128,27 @@
       "response": []
     },
     {
+      "name": "placeCodOrder",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/checkout/cod",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "checkout",
+            "cod"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/checkout/cod. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
       "name": "createQuote",
       "request": {
         "method": "POST",
@@ -2080,6 +2166,28 @@
           ]
         },
         "description": "Generated from implemented OpenAPI: POST /api/v1/checkout/quotes. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "createCommercialQuote",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/checkout/quotes/v2",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "checkout",
+            "quotes",
+            "v2"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/checkout/quotes/v2. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
       },
       "response": []
     },

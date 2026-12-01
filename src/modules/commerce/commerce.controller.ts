@@ -1,11 +1,12 @@
-import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Req } from '@nestjs/common';
-import { ApiCookieAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { ApiCookieAuth, ApiExtension, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { PlatformPermissionGuard, RequirePlatformAdminPermission } from '../access/platform-permission.guard';
 import { readSessionToken, SessionService } from '../identity/session.service';
 import { csrfMatches } from '../identity/session.service';
 import { ConfigService } from '@nestjs/config';
 import { CommerceService } from './commerce.service';
 
-interface RequestLike { headers: Record<string,string|string[]|undefined>; id?: string; }
+interface RequestLike { headers: Record<string,string|string[]|undefined>; id?: string; platformPermission?: { userId: string; permission: string }; }
 @ApiTags('Customer commerce') @ApiCookieAuth('renivetSession') @Controller()
 export class CommerceController {
   constructor(private readonly service: CommerceService, private readonly sessions: SessionService, private readonly config: ConfigService) {}
@@ -21,4 +22,9 @@ export class CommerceController {
   @Delete('me/cart/lines/:lineId') @ApiOperation({operationId:'removeCartLine'}) @ApiHeader({name:'If-Match',required:true}) async remove(@Param('lineId') id:string,@Req() req:RequestLike,@Headers('If-Match') match?:string,@Headers('Idempotency-Key') key?:string){return this.service.removeLine(id,Number(match),await this.actor(req,key??`cart-remove:${id}:${match}`));}
   @Post('checkout/buy-now') @ApiOperation({operationId:'buyNow'}) @ApiHeader({name:'Idempotency-Key',required:true}) async buyNow(@Body() body:{variantId?:string;quantity?:number},@Req() req:RequestLike,@Headers('Idempotency-Key') key?:string){return this.service.buyNow(body,await this.actor(req,key));}
   @Post('checkout/quotes') @ApiOperation({operationId:'createQuote'}) @ApiHeader({name:'Idempotency-Key',required:true}) async quote(@Body() body:{source?:string;buyNowIntentId?:string;addressId?:string},@Req() req:RequestLike,@Headers('Idempotency-Key') key?:string){return this.service.createQuote(body,await this.actor(req,key));}
+  @Post('checkout/quotes/v2') @ApiOperation({operationId:'createCommercialQuote'}) @ApiHeader({name:'Idempotency-Key',required:true}) async commercialQuote(@Body() body:{source?:string;buyNowIntentId?:string;addressId?:string;couponCode?:string},@Req() req:RequestLike,@Headers('Idempotency-Key') key?:string){return this.service.createCommercialQuote(body,await this.actor(req,key));}
+  @Post('checkout/cod') @ApiOperation({operationId:'placeCodOrder'}) @ApiHeader({name:'Idempotency-Key',required:true}) async cod(@Body() body:{quoteId?:string},@Req() req:RequestLike,@Headers('Idempotency-Key') key?:string){return this.service.placeCodOrder(body.quoteId??'',await this.actor(req,key));}
+  @Get('admin/commercial-rules') @UseGuards(PlatformPermissionGuard) @RequirePlatformAdminPermission('commercial_rules.view') @ApiExtension('x-renivet-permission','commercial_rules.view') @ApiCookieAuth('renivetSession') @ApiOperation({operationId:'listCommercialRules'}) async rules(){return this.service.listRules();}
+  @Post('admin/commercial-rules') @UseGuards(PlatformPermissionGuard) @RequirePlatformAdminPermission('commercial_rules.create') @ApiExtension('x-renivet-permission','commercial_rules.create') @ApiCookieAuth('renivetSession') @ApiHeader({name:'Idempotency-Key',required:true}) @ApiOperation({operationId:'createCommercialRuleDraft'}) async createRule(@Body() body:{ruleKind?:string;scopeKey?:string;config?:Record<string,unknown>;validFrom?:string;validTo?:string},@Req() req:RequestLike,@Headers('Idempotency-Key') key?:string){const p=req.platformPermission; if(!p||!key)throw new Error('Authorization context missing'); return this.service.createRuleDraft(body,{actorId:p.userId,requestId:req.id??key,idempotencyKey:key});}
+  @Post('admin/commercial-rules/:ruleId/approve') @UseGuards(PlatformPermissionGuard) @RequirePlatformAdminPermission('commercial_rules.approve') @ApiExtension('x-renivet-permission','commercial_rules.approve') @ApiCookieAuth('renivetSession') @ApiHeader({name:'Idempotency-Key',required:true}) @ApiOperation({operationId:'approveCommercialRule'}) async approveRule(@Param('ruleId') id:string,@Req() req:RequestLike,@Headers('Idempotency-Key') key?:string){const p=req.platformPermission; if(!p||!key)throw new Error('Authorization context missing'); return this.service.approveRule(id,{actorId:p.userId,requestId:req.id??key,idempotencyKey:key});}
 }
