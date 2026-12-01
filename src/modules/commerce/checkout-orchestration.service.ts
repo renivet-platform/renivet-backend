@@ -80,12 +80,14 @@ export class CheckoutOrchestrationService {
       if (!row) throw new UnprocessableEntityException('Admission not found');
       if (row.state === 'REJECTED') return { admissionId, replayed: true, state: row.state };
       if (!['ACCEPTED','ALLOCATING'].includes(row.state)) throw new UnprocessableEntityException('Admission cannot be skipped');
-      const line = Array.isArray(row.canonical_lines) ? row.canonical_lines[0] : null;
-      if (!line) throw new UnprocessableEntityException('Admission has no canonical line');
+      const lines = Array.isArray(row.canonical_lines) ? row.canonical_lines : [];
+      if (lines.length === 0) throw new UnprocessableEntityException('Admission has no canonical lines');
       const accepted = (await client.query(`INSERT INTO platform.outbox_events(aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key) VALUES('checkout.order',$1,'checkout.accepted',2,$2::jsonb,$3) ON CONFLICT(aggregate_type,aggregate_id,event_key) DO UPDATE SET event_payload=platform.outbox_events.event_payload RETURNING id`, [admissionId, JSON.stringify({ admissionId, method: row.method, acceptedSequence: Number(row.acceptance_sequence), commandHash: row.command_hash }), `checkout-accepted:${admissionId}`])).rows[0];
-      const event = (await client.query(`INSERT INTO platform.outbox_events(aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key) VALUES('checkout.order',$1,'checkout.allocation_skipped',2,$2::jsonb,$3) ON CONFLICT DO NOTHING RETURNING id`, [admissionId, JSON.stringify({ admissionId, reasonCode }), `checkout-skipped:${admissionId}`])).rows[0];
-      if (!event) return { admissionId, replayed: true, state: 'REJECTED' };
-      await client.query(`INSERT INTO inventory.checkout_admission_skips(brand_id,checkout_id,accepted_sequence,eligibility_sequence,variant_id,location_id,accepted_event_id,source_event_id,reason_code) VALUES($1,$2,$3,$3,$4,$5,$6,$7,$8)`, [line.brandId, admissionId, row.acceptance_sequence, line.variantId, line.locationId, accepted.id, event.id, reasonCode]);
+      for (const [index, line] of lines.entries()) {
+        const event = (await client.query(`INSERT INTO platform.outbox_events(aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key) VALUES('checkout.order',$1,'checkout.allocation_skipped',2,$2::jsonb,$3) ON CONFLICT DO NOTHING RETURNING id`, [admissionId, JSON.stringify({ admissionId, poolKey: line.poolKey, reasonCode }), `checkout-skipped:${admissionId}:${line.poolKey ?? index}`])).rows[0];
+        if (!event) continue;
+        await client.query(`INSERT INTO inventory.checkout_admission_skips(brand_id,checkout_id,accepted_sequence,eligibility_sequence,variant_id,location_id,accepted_event_id,source_event_id,reason_code) VALUES($1,$2,$3,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING`, [line.brandId, admissionId, row.acceptance_sequence, line.variantId, line.locationId, accepted.id, event.id, reasonCode]);
+      }
       await client.query(`SELECT commerce.complete_admission_v2($1,'REJECTED')`, [admissionId]);
       return { admissionId, state: 'REJECTED', reasonCode };
     });
