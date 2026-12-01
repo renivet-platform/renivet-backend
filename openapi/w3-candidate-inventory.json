@@ -201,6 +201,15 @@
     { "operationId": "listPolicies", "method": "GET", "path": "/api/v1/storefront/policies", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/task/REN2-147-related-recent-policy" },
     { "operationId": "listCategories", "method": "GET", "path": "/api/v1/storefront/categories", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/epic/REN2-132-storefront" },
     { "operationId": "searchProducts", "method": "GET", "path": "/api/v1/storefront/products", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/epic/REN2-132-storefront" },
-    { "operationId": "getProduct", "method": "GET", "path": "/api/v1/storefront/products/{productId}", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/epic/REN2-132-storefront" }
+    { "operationId": "getProduct", "method": "GET", "path": "/api/v1/storefront/products/{productId}", "evidence": "https://github.com/renivet-platform/renivet-backend/tree/epic/REN2-132-storefront" },
+    { "operationId": "listAddresses", "method": "GET", "path": "/api/v1/me/addresses", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
+    { "operationId": "createAddress", "method": "POST", "path": "/api/v1/me/addresses", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
+    { "operationId": "updateAddress", "method": "PATCH", "path": "/api/v1/me/addresses/{addressId}", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
+    { "operationId": "archiveAddress", "method": "DELETE", "path": "/api/v1/me/addresses/{addressId}", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
+    { "operationId": "getCart", "method": "GET", "path": "/api/v1/me/cart", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
+    { "operationId": "addCartLine", "method": "POST", "path": "/api/v1/me/cart/lines", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
+    { "operationId": "updateCartLine", "method": "PATCH", "path": "/api/v1/me/cart/lines/{lineId}", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
+    { "operationId": "removeCartLine", "method": "DELETE", "path": "/api/v1/me/cart/lines/{lineId}", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" },
+    { "operationId": "createQuote", "method": "POST", "path": "/api/v1/checkout/quotes", "evidence": "https://github.com/renivet-platform/renivet-backend/pull/149" }
   ]
 }
