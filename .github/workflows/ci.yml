@@ -29,6 +29,13 @@ jobs:
       - run: npm run build
       - name: Check generated OpenAPI, TypeScript client, and Postman contract artifacts
         run: npm run api:check
+      - name: Diagnose generated contract drift (read-only CI workspace)
+        if: failure()
+        run: |
+          node scripts/export-openapi.cjs
+          node node_modules/openapi-typescript/bin/cli.js openapi/renivet.openapi.json -o src/generated/api-schema.d.ts
+          node scripts/w3-contract-pipeline.cjs --write
+          git --no-pager diff --no-color -- openapi/renivet.openapi.json src/generated/api-schema.d.ts postman/collections/renivet-generated-live.postman_collection.json
       - run: npm test
       - name: Verify W2 inventory ATS and adjustment policy unit tests
         run: node --test tests/w2/inventory-domain.test.cjs tests/w2/inventory-route-activation.test.cjs
