@@ -2042,6 +2042,48 @@
       "response": []
     },
     {
+      "name": "buyNow",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/checkout/buy-now",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "checkout",
+            "buy-now"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/checkout/buy-now. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "createQuote",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/checkout/quotes",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "checkout",
+            "quotes"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/checkout/quotes. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
       "name": "HealthController_check",
       "request": {
         "method": "GET",
@@ -2058,6 +2100,204 @@
           ]
         },
         "description": "Generated from implemented OpenAPI: GET /api/v1/health. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "listAddresses",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/me/addresses",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "me",
+            "addresses"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/me/addresses. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "createAddress",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/me/addresses",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "me",
+            "addresses"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/me/addresses. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "updateAddress",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/me/addresses/{{addressId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "me",
+            "addresses",
+            "{{addressId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: PATCH /api/v1/me/addresses/{addressId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "archiveAddress",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/me/addresses/{{addressId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "me",
+            "addresses",
+            "{{addressId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: DELETE /api/v1/me/addresses/{addressId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "selectDefaultAddress",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/me/addresses/{{addressId}}/default",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "me",
+            "addresses",
+            "{{addressId}}",
+            "default"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/me/addresses/{addressId}/default. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getCart",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/me/cart",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "me",
+            "cart"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/me/cart. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "addCartLine",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/me/cart/lines",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "me",
+            "cart",
+            "lines"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/me/cart/lines. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "updateCartLine",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/me/cart/lines/{{lineId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "me",
+            "cart",
+            "lines",
+            "{{lineId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: PATCH /api/v1/me/cart/lines/{lineId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "removeCartLine",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/me/cart/lines/{{lineId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "me",
+            "cart",
+            "lines",
+            "{{lineId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: DELETE /api/v1/me/cart/lines/{lineId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
       },
       "response": []
     },

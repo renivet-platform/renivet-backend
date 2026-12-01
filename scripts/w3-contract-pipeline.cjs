@@ -23,11 +23,12 @@ function guard(doc, registry) {
   const approvals = registry.approvedLiveOperations;
   for (const c of registry.candidates) {
     const normalized = p => p.replace(/\{[^}]+\}/g, '{}');
-    const matchingPath = Object.keys(doc.paths).find(p => normalized(p) === normalized(c.path) && doc.paths[p]?.[c.method.toLowerCase()]);
-    const operation = matchingPath && doc.paths[matchingPath][c.method.toLowerCase()];
-    if (!operation) continue;
-    const reviewed = approvals.find(x => x.operationId === c.operationId && x.method === c.method && x.path === c.path && /^https:\/\/github\.com\/renivet-platform\//.test(x.evidence || ''));
-    if (!reviewed || operation.operationId !== c.operationId) throw new Error(`Unreviewed candidate route: ${c.method} ${c.path}`);
+    const matchingPaths = Object.keys(doc.paths).filter(p => normalized(p) === normalized(c.path) && doc.paths[p]?.[c.method.toLowerCase()]);
+    for (const matchingPath of matchingPaths) {
+      const operation = doc.paths[matchingPath][c.method.toLowerCase()];
+      const reviewed = approvals.find(x => x.operationId === c.operationId && x.method === c.method && x.path === matchingPath && /^https:\/\/github\.com\/renivet-platform\//.test(x.evidence || ''));
+      if (!reviewed || operation.operationId !== c.operationId) throw new Error(`Unreviewed candidate route: ${c.method} ${matchingPath}`);
+    }
   }
 }
 function collection(doc) {
