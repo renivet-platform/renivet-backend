@@ -394,7 +394,11 @@ test('REN2-90/93 serializes checkout allocation and lifecycle effects exactly on
     assert.equal(Number(released.released_quantity), 1);
     assert.equal((await cancellationWorker.runOnce('orders.cancellation', `ren2-164-worker-replay-${suffix}`, 1)).claimed, 0,
       'completed cancellation event is not replayed');
-    const workerDispatchEvent = (await pool.query(`INSERT INTO platform.outbox_events\n      (aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key)\n      VALUES('checkout.order',$1,'checkout.shipment_confirmed',1,$2::jsonb,$3) RETURNING id`,\n    [workerCancelCheckout, JSON.stringify({ brandId }), `ren2-164-dispatch-${suffix}`])).rows[0].id;\n    await assert.rejects(repository.dispatchTrusted(workerAuthorization(brandId, workerDispatchEvent,
+    const workerDispatchEvent = (await pool.query(`INSERT INTO platform.outbox_events
+      (aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key)
+      VALUES('checkout.order',$1,'checkout.shipment_confirmed',1,$2::jsonb,$3) RETURNING id`,
+    [workerCancelCheckout, JSON.stringify({ brandId }), `ren2-164-dispatch-${suffix}`])).rows[0].id;
+    await assert.rejects(repository.dispatchTrusted(workerAuthorization(brandId, workerDispatchEvent,
       'inventory.dispatch', 'inventory.dispatch'), { brandId, allocationId: workerCancelAllocation.allocationId,
       quantity: 1, expectedBalanceVersion: workerCancelAllocation.balanceVersion, idempotencyKey: `ren2-164-race-${suffix}` }),
     (error) => error?.response?.code === 'STOCK_ALLOCATION_NOT_DISPATCHABLE', 'dispatch after cancellation is rejected');
