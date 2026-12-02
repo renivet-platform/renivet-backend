@@ -44,7 +44,26 @@ export class OrdersService {
   async adminList(limit=50,state?:string){const n=Math.min(Math.max(Number(limit)||50,1),100); return {items:(await this.pool().query(`SELECT id,customer_id AS "customerId",amount_minor AS "amountMinor",currency,method,order_state AS "state",created_at AS "createdAt" FROM commerce.parent_orders WHERE ($1::text IS NULL OR order_state=$1) ORDER BY created_at DESC,id DESC LIMIT $2`,[state??null,n])).rows};}
   async adminDetail(id:string){if(!UUID.test(id))throw new NotFoundException('Order not found'); return this.customerDetail('00000000-0000-0000-0000-000000000000',id).catch(async e=>{const row=(await this.pool().query(`SELECT id,customer_id AS "customerId",amount_minor AS "amountMinor",currency,method,order_state AS "state",created_at AS "createdAt" FROM commerce.parent_orders WHERE id=$1`,[id])).rows[0];if(!row)throw e;return {...row,brands:(await this.pool().query(`SELECT * FROM commerce.brand_orders WHERE parent_id=$1`,[id])).rows};});}
   async brandList(brandId:string){if(!UUID.test(brandId))throw new ForbiddenException('Brand access denied'); return {items:(await this.pool().query(`SELECT po.id AS "orderId",bo.id AS "brandOrderId",bo.amount_minor AS "amountMinor",po.currency,po.method,po.order_state AS "state",po.created_at AS "createdAt" FROM commerce.brand_orders bo JOIN commerce.parent_orders po ON po.id=bo.parent_id WHERE bo.brand_id=$1 ORDER BY po.created_at DESC`,[brandId])).rows};}
+  async brandDetail(brandId:string, orderId:string){
+    if(!UUID.test(brandId)||!UUID.test(orderId)) throw new ForbiddenException('Brand access denied');
+    const order=(await this.pool().query(`SELECT po.id AS "orderId",bo.id AS "brandOrderId",bo.brand_id AS "brandId",bo.amount_minor AS "amountMinor",po.currency,po.method,po.order_state AS "state",po.created_at AS "createdAt" FROM commerce.brand_orders bo JOIN commerce.parent_orders po ON po.id=bo.parent_id WHERE bo.brand_id=$1 AND po.id=$2`,[brandId,orderId])).rows[0];
+    if(!order) throw new NotFoundException('Brand order not found');
+    const lines=(await this.pool().query(`SELECT ol.id,ol.variant_id AS "variantId",ol.quantity,ol.total_minor AS "totalMinor",ol.currency,ol.line_snapshot AS "snapshot",ol.allocation_id AS "allocationId" FROM commerce.order_lines ol WHERE ol.brand_order_id=$1 ORDER BY ol.id`,[order.brandOrderId])).rows;
+    const payments=(await this.pool().query(`SELECT pa.state,pa.provider,pa.amount_minor AS "amountMinor",pa.currency FROM commerce.payment_attempts pa JOIN commerce.quotes q ON q.id=pa.quote_id JOIN commerce.admission_requests ar ON ar.quote_id=q.id JOIN commerce.parent_orders po ON po.admission_id=ar.id WHERE po.id=$1`,[orderId])).rows;
+    return {...order,lines,payments};
+  }
   async paymentExceptions(){return {items:(await this.pool().query(`SELECT ri.id,ri.state,ri.reason,ri.amount_minor AS "amountMinor",ri.currency,ri.provider_ref AS "providerRef",ri.created_at AS "createdAt" FROM commerce.refund_intents ri WHERE ri.state IN ('UNKNOWN','RETRYABLE_FAILURE','MANUAL_RECONCILIATION') ORDER BY ri.created_at ASC`)).rows};}
-  async journals(){return {items:(await this.pool().query(`SELECT j.id,j.effect_key AS "effectKey",j.currency,j.created_at AS "createdAt",COALESCE(sum(e.amount_minor) FILTER(WHERE e.side='DEBIT'),0) AS debits,COALESCE(sum(e.amount_minor) FILTER(WHERE e.side='CREDIT'),0) AS credits FROM commerce.journals j LEFT JOIN commerce.journal_entries e ON e.journal_id=j.id GROUP BY j.id ORDER BY j.created_at DESC`)).rows};}
-// REN2-182: SQL aliases remain intentionally unescaped inside template literals.
+  async reconcilePaymentException(id:string,state:string,providerRef?:string){
+    if(!UUID.test(id)||!['CONFIRMED','UNKNOWN','RETRYABLE_FAILURE','MANUAL_RECONCILIATION'].includes(state)) throw new UnprocessableEntityException('Invalid reconciliation request');
+    if(state==='CONFIRMED' && (!providerRef || providerRef.trim().length<3 || providerRef.length>160)) throw new UnprocessableEntityException('A provider reference is required to confirm a refund');
+    const c=await this.pool().connect(); try{await c.query('BEGIN'); const current=(await c.query(`SELECT id,state FROM commerce.refund_intents WHERE id=$1 FOR UPDATE`,[id])).rows[0];
+      if(!current) throw new NotFoundException('Payment exception not found');
+      if(state==='CONFIRMED'&&!['SUBMITTED','UNKNOWN','RETRYABLE_FAILURE'].includes(current.state)) throw new ConflictException('Refund is not confirmable');
+      if(state==='MANUAL_RECONCILIATION'&&!['UNKNOWN','RETRYABLE_FAILURE'].includes(current.state)) throw new ConflictException('Refund is not eligible for manual reconciliation');
+      if(state==='UNKNOWN'&&current.state!=='RETRYABLE_FAILURE') throw new ConflictException('Refund is not eligible for unknown-result reconciliation');
+      const updated=(await c.query(`UPDATE commerce.refund_intents SET state=$2,provider_ref=COALESCE($3,provider_ref) WHERE id=$1 RETURNING id,state,reason,amount_minor AS "amountMinor",currency,provider_ref AS "providerRef"`,[id,state,providerRef?.trim()||null])).rows[0]; await c.query('COMMIT'); return {item:updated};
+    }catch(err){await c.query('ROLLBACK');throw err;}finally{c.release();}
+  }  async journals(){return {items:(await this.pool().query(`SELECT j.id,j.effect_key AS "effectKey",j.currency,j.created_at AS "createdAt",COALESCE(sum(e.amount_minor) FILTER(WHERE e.side='DEBIT'),0) AS debits,COALESCE(sum(e.amount_minor) FILTER(WHERE e.side='CREDIT'),0) AS credits FROM commerce.journals j LEFT JOIN commerce.journal_entries e ON e.journal_id=j.id GROUP BY j.id ORDER BY j.created_at DESC`)).rows};}
 }
+
+
