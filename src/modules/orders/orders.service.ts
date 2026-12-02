@@ -46,5 +46,5 @@ export class OrdersService {
   async brandList(brandId:string){if(!UUID.test(brandId))throw new ForbiddenException('Brand access denied'); return {items:(await this.pool().query(`SELECT po.id AS "orderId",bo.id AS "brandOrderId",bo.amount_minor AS "amountMinor",po.currency,po.method,po.order_state AS "state",po.created_at AS "createdAt" FROM commerce.brand_orders bo JOIN commerce.parent_orders po ON po.id=bo.parent_id WHERE bo.brand_id=$1 ORDER BY po.created_at DESC`,[brandId])).rows};}
   async paymentExceptions(){return {items:(await this.pool().query(`SELECT ri.id,ri.state,ri.reason,ri.amount_minor AS "amountMinor",ri.currency,ri.provider_ref AS "providerRef",ri.created_at AS "createdAt" FROM commerce.refund_intents ri WHERE ri.state IN ('UNKNOWN','RETRYABLE_FAILURE','MANUAL_RECONCILIATION') ORDER BY ri.created_at ASC`)).rows};}
   async journals(){return {items:(await this.pool().query(`SELECT j.id,j.effect_key AS "effectKey",j.currency,j.created_at AS "createdAt",COALESCE(sum(e.amount_minor) FILTER(WHERE e.side='DEBIT'),0) AS debits,COALESCE(sum(e.amount_minor) FILTER(WHERE e.side='CREDIT'),0) AS credits FROM commerce.journals j LEFT JOIN commerce.journal_entries e ON e.journal_id=j.id GROUP BY j.id ORDER BY j.created_at DESC`)).rows};}
+// REN2-182: SQL aliases remain intentionally unescaped inside template literals.
 }
-
