@@ -365,7 +365,7 @@ test('REN2-90/93 serializes checkout allocation and lifecycle effects exactly on
       reason: 'SYNTHETIC_RESTOCK', sourceType: 'TEST', sourceReference: `cancel-restock-${suffix}`, deltaPhysical: 1 });
     const workerCancelCheckout = randomUUID();
     const workerCancelLine = { checkoutLineId: randomUUID(), variantId, locationId, quantity: 1 };
-    const workerCancelEvent = await eligibleEvent(workerCancelCheckout, `ren2-164-accepted-${suffix}`, 109, 107, workerCancelLine);
+    const workerCancelEvent = await eligibleEvent(workerCancelCheckout, `ren2-164-accepted-${suffix}`, 109, 105, workerCancelLine);
     const workerCancelAllocation = await repository.allocateTrusted(workerAuthorization(brandId, workerCancelEvent), {
       brandId, checkoutId: workerCancelCheckout, checkoutLineId: workerCancelLine.checkoutLineId,
       acceptedSequence: 109, variantId, locationId, quantity: 1, idempotencyKey: `ren2-164-allocation-${suffix}`,
@@ -394,7 +394,7 @@ test('REN2-90/93 serializes checkout allocation and lifecycle effects exactly on
     assert.equal(Number(released.released_quantity), 1);
     assert.equal((await cancellationWorker.runOnce('orders.cancellation', `ren2-164-worker-replay-${suffix}`, 1)).claimed, 0,
       'completed cancellation event is not replayed');
-    await assert.rejects(repository.dispatchTrusted(workerAuthorization(brandId, cancellationEvent,
+    const workerDispatchEvent = (await pool.query(`INSERT INTO platform.outbox_events\n      (aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key)\n      VALUES('checkout.order',$1,'checkout.shipment_confirmed',1,$2::jsonb,$3) RETURNING id`,\n    [workerCancelCheckout, JSON.stringify({ brandId }), `ren2-164-dispatch-${suffix}`])).rows[0].id;\n    await assert.rejects(repository.dispatchTrusted(workerAuthorization(brandId, workerDispatchEvent,
       'inventory.dispatch', 'inventory.dispatch'), { brandId, allocationId: workerCancelAllocation.allocationId,
       quantity: 1, expectedBalanceVersion: workerCancelAllocation.balanceVersion, idempotencyKey: `ren2-164-race-${suffix}` }),
     (error) => error?.response?.code === 'STOCK_ALLOCATION_NOT_DISPATCHABLE', 'dispatch after cancellation is rejected');
@@ -416,13 +416,13 @@ test('REN2-90/93 serializes checkout allocation and lifecycle effects exactly on
     });
     const workerSuccessorCheckout = randomUUID();
     const workerSuccessorLine = { checkoutLineId: randomUUID(), variantId, locationId, quantity: 1 };
-    const workerSuccessorEvent = await eligibleEvent(workerSuccessorCheckout, `ren2-92-successor-${suffix}`, 108, 106,
+    const workerSuccessorEvent = await eligibleEvent(workerSuccessorCheckout, `ren2-92-successor-${suffix}`, 108, 107,
       workerSuccessorLine);
     const successorRetry = await admissionWorker.runOnce('inventory.checkout_admission', `ren2-92-worker-${suffix}`, 1);
     assert.equal(successorRetry.retry, 1, 'a W3 proof ahead of the per-pool head receives a durable retry');
     const workerHeadCheckout = randomUUID();
     const workerHeadLine = { checkoutLineId: randomUUID(), variantId, locationId, quantity: 1 };
-    const workerHeadEvent = await eligibleEvent(workerHeadCheckout, `ren2-92-head-${suffix}`, 107, 105,
+    const workerHeadEvent = await eligibleEvent(workerHeadCheckout, `ren2-92-head-${suffix}`, 107, 106,
       workerHeadLine);
     assert.equal((await admissionWorker.runOnce('inventory.checkout_admission', `ren2-92-worker-${suffix}`, 1)).processed, 1,
       'the current W3 head commits through the registered worker handler');
