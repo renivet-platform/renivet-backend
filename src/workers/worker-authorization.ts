@@ -227,6 +227,15 @@ export class DatabaseWorkerAuthorizationService implements WorkerAuthorizationPo
 
   private async resolveSourceBrand(event: DurableEvent, transaction: PoolClient): Promise<string | null> {
     if (event.aggregateType === 'checkout.order') {
+      if (event.eventType === 'order.cancellation.requested') {
+        if (!event.eventPayload || typeof event.eventPayload !== 'object' ||
+          !('brandId' in event.eventPayload) || typeof event.eventPayload.brandId !== 'string' || !UUID.test(event.eventPayload.brandId)) return null;
+        const row = await transaction.query<{ brandId: string }>(
+          `SELECT bo.brand_id AS "brandId" FROM commerce.brand_orders bo
+             JOIN commerce.parent_orders po ON po.id=bo.parent_id
+            WHERE po.id=$1 AND bo.brand_id=$2 FOR SHARE OF bo,po`, [event.aggregateId, event.eventPayload.brandId]);
+        return row.rows[0]?.brandId ?? null;
+      }
       if (!['checkout.allocation_eligible', 'checkout.allocation_skipped'].includes(event.eventType) ||
         !event.eventPayload || typeof event.eventPayload !== 'object' ||
         !('line' in event.eventPayload) || !event.eventPayload.line || typeof event.eventPayload.line !== 'object') return null;
@@ -324,3 +333,4 @@ export class DatabaseWorkerAuthorizationService implements WorkerAuthorizationPo
   }
 
 }
+

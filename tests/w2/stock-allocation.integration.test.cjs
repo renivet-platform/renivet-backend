@@ -7,6 +7,7 @@ const { Pool } = require('pg');
 const { InventoryPostgresRepository } = require('../../dist/modules/inventory/inventory.repository.js');
 const { DurableWorker } = require('../../dist/workers/durable-worker.js');
 const { CheckoutAdmissionEventHandler } = require('../../dist/workers/checkout-admission-event.handler.js');
+const { OrderCancellationEventHandler } = require('../../dist/workers/order-cancellation-event.handler.js');
 
 const sourceUrl = process.env.RENIVET_TEST_DATABASE_URL;
 function disposableUrl(value) {
@@ -353,6 +354,46 @@ test('REN2-90/93 serializes checkout allocation and lifecycle effects exactly on
     assert.equal(Number(lifecycleBalance.physical_on_hand), 4, 'shipping decreases P only for dispatched units');
     assert.equal(Number(lifecycleBalance.allocated_not_dispatched), 3, 'dispatch releases shipped A and cancellation releases only unshipped A');
 
+    // REN2-164: cancellation event is registered with the durable worker and
+    // releases the remaining allocation through the trusted W2 contract.
+    await repository.movement(userContext, { variantId, locationId, effectKey: `cancel-restock-${suffix}`,
+      reason: 'SYNTHETIC_RESTOCK', sourceType: 'TEST', sourceReference: `cancel-restock-${suffix}`, deltaPhysical: 1 });
+    const workerCancelCheckout = randomUUID();
+    const workerCancelLine = { checkoutLineId: randomUUID(), variantId, locationId, quantity: 1 };
+    const workerCancelEvent = await eligibleEvent(workerCancelCheckout, `ren2-164-accepted-${suffix}`, 109, 107, workerCancelLine);
+    const workerCancelAllocation = await repository.allocateTrusted(workerAuthorization(brandId, workerCancelEvent), {
+      brandId, checkoutId: workerCancelCheckout, checkoutLineId: workerCancelLine.checkoutLineId,
+      acceptedSequence: 109, variantId, locationId, quantity: 1, idempotencyKey: `ren2-164-allocation-${suffix}`,
+    });
+    const cancellationEvent = (await pool.query(`INSERT INTO platform.outbox_events
+      (aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key)
+      VALUES('checkout.order',$1,'order.cancellation.requested',1,$2::jsonb,$3) RETURNING id`,
+    [workerCancelCheckout, JSON.stringify({ brandId, lines: [{ allocationId: workerCancelAllocation.allocationId,
+      brandId, expectedBalanceVersion: workerCancelAllocation.balanceVersion }] }), `ren2-164-cancel-${suffix}`])).rows[0].id;
+    const cancellationWorker = new DurableWorker(pool, [new OrderCancellationEventHandler(repository)], {
+      maxAttempts: 1,
+      workerAuthorization: {
+        async bindJob() {},
+        async authorize({ job, event, policy }) {
+          return { principalId: 'renivet.synthetic.w3', jobId: job.id, sourceEventId: event.id,
+            brandId, purpose: policy.purpose, effects: [...policy.effects], provenance: 'synthetic.cancellation',
+            async authorizeEffect(effect, targetBrandId) {
+              if (!policy.effects.includes(effect) || targetBrandId !== brandId) throw Object.assign(new Error('denied'), { code: 'WORKER_AUTHORIZATION_DENIED' });
+            } };
+        },
+      },
+    });
+    assert.equal((await cancellationWorker.runOnce('orders.cancellation', `ren2-164-worker-${suffix}`, 1)).processed, 1);
+    const released = (await pool.query(`SELECT allocation_state,released_quantity FROM inventory.stock_allocations WHERE id=$1`, [workerCancelAllocation.allocationId])).rows[0];
+    assert.equal(released.allocation_state, 'CANCELLED');
+    assert.equal(Number(released.released_quantity), 1);
+    assert.equal((await cancellationWorker.runOnce('orders.cancellation', `ren2-164-worker-replay-${suffix}`, 1)).claimed, 0,
+      'completed cancellation event is not replayed');
+    await assert.rejects(repository.dispatchTrusted(workerAuthorization(brandId, cancellationEvent,
+      'inventory.dispatch', 'inventory.dispatch'), { brandId, allocationId: workerCancelAllocation.allocationId,
+      quantity: 1, expectedBalanceVersion: workerCancelAllocation.balanceVersion, idempotencyKey: `ren2-164-race-${suffix}` }),
+    (error) => error?.response?.code === 'STOCK_ALLOCATION_NOT_DISPATCHABLE', 'dispatch after cancellation is rejected');
+
     await pool.query(`UPDATE platform.outbox_events SET delivered_at=now(),updated_at=now()
       WHERE event_type IN ('checkout.allocation_eligible','checkout.allocation_skipped') AND delivered_at IS NULL`);
     const admissionWorker = new DurableWorker(pool, [new CheckoutAdmissionEventHandler(repository)], {
@@ -407,3 +448,4 @@ test('REN2-90/93 serializes checkout allocation and lifecycle effects exactly on
     await admin.end();
   }
 });
+

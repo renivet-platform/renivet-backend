@@ -810,6 +810,7 @@ export class InventoryPostgresRepository {
 
   async releaseTrusted(authorization: WorkerAuthorizationContext, input: {
     brandId: string; allocationId: string; expectedBalanceVersion: number; idempotencyKey: string;
+    sourceEventType?: string; sourceAggregateId?: string;
   }) {
     this.validateTrustedActor(authorization,input?.brandId,'inventory.release','inventory.release');
     if (!uuidLike(input.allocationId) || !Number.isSafeInteger(input.expectedBalanceVersion) || input.expectedBalanceVersion < 1) {
@@ -823,7 +824,7 @@ export class InventoryPostgresRepository {
           WHERE id=$1 AND brand_id=$2`, [input.allocationId,input.brandId]);
         const allocationHead = allocationLookup.rows[0];
         if (!allocationHead) throw failure('STOCK_ALLOCATION_NOT_FOUND',404);
-        await this.verifyCheckoutSource(client,authorization,input.brandId,allocationHead.checkout_id,'checkout.cancelled');
+        await this.verifyCheckoutSource(client,authorization,input.brandId,input.sourceAggregateId ?? allocationHead.checkout_id,input.sourceEventType ?? 'checkout.cancelled');
         const poolResult = await client.query<StockBalance>(`SELECT * FROM inventory.stock_balances
           WHERE brand_id=$1 AND variant_id=$2 AND location_id=$3 FOR UPDATE`,
         [input.brandId,allocationHead.variant_id,allocationHead.location_id]);
@@ -1353,3 +1354,4 @@ export class InventoryPostgresRepository {
     });
   }
 }
+
