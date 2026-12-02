@@ -159,15 +159,19 @@ test('REN2-90/93 serializes checkout allocation and lifecycle effects exactly on
     }), (error) => error?.response?.code === 'CHECKOUT_MULTI_LINE_POLICY_UNRESOLVED',
     'a multi-line accepted order cannot be partially allocated while all-or-none policy is open');
 
-    const requests = await Promise.all(Array.from({ length: 100 }, async (_, index) => {
+    // Seed admission evidence in accepted-sequence order before starting the
+    // allocation race. Creating these fixtures concurrently makes source
+    // insertion order scheduler-dependent under CI load.
+    const requests = [];
+    for (let index = 0; index < 100; index += 1) {
       const checkoutId = randomUUID();
       const command = { brandId, checkoutId, checkoutLineId: randomUUID(), acceptedSequence: index + 1,
         variantId, locationId, quantity: 1, idempotencyKey: `race-${suffix}-${index}` };
       const sourceEventId = await eligibleEvent(checkoutId, `ren2-90-race-${suffix}-${index}`, index + 1, index + 1,
         { checkoutLineId: command.checkoutLineId, variantId, locationId, quantity: command.quantity });
-      return { command, authorization: workerAuthorization(brandId, sourceEventId, 'inventory.allocate',
-        'inventory.allocate', index === 0 ? randomUUID() : 'renivet.synthetic.w3') };
-    }));
+      requests.push({ command, authorization: workerAuthorization(brandId, sourceEventId, 'inventory.allocate',
+        'inventory.allocate', index === 0 ? randomUUID() : 'renivet.synthetic.w3') });
+    }
     const firstWave = await Promise.all(requests.map(async ({ command, authorization }) => repository.allocateTrusted(authorization, command)
       .then((result) => ({ command, authorization, result }), (error) => ({ command, authorization, error }))));
     const completedFirstWave = firstWave.filter((item) => item.result).map((item) => item.result);
