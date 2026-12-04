@@ -251,7 +251,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read the authenticated member’s brand access summary */
+        /** Read the authenticated memberâ€™s brand access summary */
         get: operations["getBrandMembershipSummary"];
         put?: never;
         post?: never;
@@ -1001,7 +1001,7 @@ export interface paths {
         put?: never;
         /**
          * Submit a sustainability claim and evidence for independent review
-         * @description Creates a pending claim for the product’s published revision. This operation cannot approve or verify the claim. Evidence IDs are brand-scoped; no private asset URL is returned. Linear: REN2-68.
+         * @description Creates a pending claim for the productâ€™s published revision. This operation cannot approve or verify the claim. Evidence IDs are brand-scoped; no private asset URL is returned. Linear: REN2-68.
          */
         post: operations["proposeProductClaim"];
         delete?: never;
@@ -1970,6 +1970,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/brands/{brandId}/orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBrandOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders": {
         parameters: {
             query?: never;
@@ -2018,6 +2034,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/payment-exceptions/{exceptionId}/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reconcilePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/journals": {
         parameters: {
             query?: never;
@@ -2046,7 +2078,7 @@ export interface components {
              */
             email: string;
             /**
-             * @description New accounts require a 15–128 character passphrase. Existing accounts may still sign in with older credentials.
+             * @description New accounts require a 15â€“128 character passphrase. Existing accounts may still sign in with older credentials.
              * @example synthetic example passphrase only
              */
             password: string;
@@ -2074,7 +2106,7 @@ export interface components {
              */
             email: string;
             /**
-             * @description An 8–128 character passphrase. No composition rule is imposed.
+             * @description An 8â€“128 character passphrase. No composition rule is imposed.
              * @example synthetic example passphrase only
              */
             password: string;
@@ -2201,7 +2233,7 @@ export interface components {
              */
             code: string;
             /**
-             * @description Required only for password_recovery; accepted as a 15–128 character passphrase and stored only as an Argon2id hash.
+             * @description Required only for password_recovery; accepted as a 15â€“128 character passphrase and stored only as an Argon2id hash.
              * @example synthetic replacement passphrase
              */
             newPassword?: string;
@@ -9576,6 +9608,25 @@ export interface operations {
             };
         };
     };
+    getBrandOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listAdminOrders: {
         parameters: {
             query: {
@@ -9632,6 +9683,25 @@ export interface operations {
             };
         };
     };
+    reconcilePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exceptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listJournals: {
         parameters: {
             query?: never;
@@ -9650,3 +9720,4 @@ export interface operations {
         };
     };
 }
+
