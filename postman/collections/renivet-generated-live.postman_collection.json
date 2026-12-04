@@ -654,6 +654,29 @@
       "response": []
     },
     {
+      "name": "reconcilePayment",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/admin/payment-exceptions/{{exceptionId}}/reconcile",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "payment-exceptions",
+            "{{exceptionId}}",
+            "reconcile"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/admin/payment-exceptions/{exceptionId}/reconcile. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
       "name": "listPolicyDrafts",
       "request": {
         "method": "GET",
@@ -1640,6 +1663,29 @@
           ]
         },
         "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/orders. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "getBrandOrder",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/brands/{{brandId}}/orders/{{orderId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands",
+            "{{brandId}}",
+            "orders",
+            "{{orderId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/brands/{brandId}/orders/{orderId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
       },
       "response": []
     },
@@ -2907,3 +2953,4 @@
     }
   ]
 }
+
