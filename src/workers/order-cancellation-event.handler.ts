@@ -28,12 +28,18 @@ export class OrderCancellationEventHandler implements EventHandler {
          JOIN commerce.brand_orders bo ON bo.parent_id = po.id AND bo.brand_id = $2
         WHERE po.id = $1 FOR UPDATE OF po`, [event.aggregateId, authorization.brandId])).rows[0];
     if (!order) throw invalid();
+    const dispatched = await transaction.query(
+      `SELECT 1 FROM commerce.order_lines ol
+         JOIN commerce.brand_orders bo ON bo.id = ol.brand_order_id
+         JOIN inventory.stock_allocations sa ON sa.id = ol.allocation_id
+        WHERE bo.parent_id = $1 AND sa.allocation_state = 'DISPATCHED' LIMIT 1`, [event.aggregateId]);
+    const hasDispatched = (dispatched.rowCount ?? 0) > 0;
     const open = await transaction.query(
       `SELECT 1 FROM commerce.order_lines ol
          JOIN commerce.brand_orders bo ON bo.id = ol.brand_order_id
          JOIN inventory.stock_allocations sa ON sa.id = ol.allocation_id
         WHERE bo.parent_id = $1 AND sa.allocation_state NOT IN ('CANCELLED','DISPATCHED') LIMIT 1`, [event.aggregateId]);
-    if (open.rowCount === 0) {
+    if (open.rowCount === 0 && !hasDispatched) {
       await transaction.query(`UPDATE commerce.parent_orders SET order_state='CANCELLED', cancelled_at=COALESCE(cancelled_at, now()) WHERE id=$1 AND order_state='CANCEL_REQUESTED'`, [event.aggregateId]);
       if (order.method === 'PREPAID') {
         const refund = await transaction.query(
@@ -44,7 +50,7 @@ export class OrderCancellationEventHandler implements EventHandler {
                JOIN commerce.captures c ON c.id=a.capture_id
               WHERE po.id=$1 AND NOT EXISTS (
                 SELECT 1 FROM commerce.refund_intents ri WHERE ri.capture_id=c.id AND ri.reason='ORDER_CANCELLED'
-              )`, [event.aggregateId]);
+              ) RETURNING id`, [event.aggregateId]);
         if (refund.rowCount) {
           await transaction.query(
             `INSERT INTO platform.outbox_events(aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key)
