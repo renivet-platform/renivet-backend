@@ -63,7 +63,7 @@ export class OrdersService {
   async paymentExceptions(){return {items:(await this.pool().query(`SELECT ri.id,ri.state,ri.reason,ri.amount_minor AS "amountMinor",ri.currency,ri.provider_ref AS "providerRef",ri.created_at AS "createdAt" FROM commerce.refund_intents ri WHERE ri.state IN ('UNKNOWN','RETRYABLE_FAILURE','MANUAL_RECONCILIATION') ORDER BY ri.created_at ASC`)).rows};}
   async reconcilePaymentException(id:string,state:string,providerRef?:string){
     if(!UUID.test(id)||!['CONFIRMED','UNKNOWN','RETRYABLE_FAILURE','MANUAL_RECONCILIATION'].includes(state)) throw new UnprocessableEntityException('Invalid reconciliation request');
-    if(state==='CONFIRMED' && (!providerRef || providerRef.trim().length<3 || providerRef.length>160)) throw new UnprocessableEntityException('A provider reference is required to confirm a refund');
+    if(state==='CONFIRMED') throw new ConflictException('TRUSTED_PROVIDER_EVIDENCE_REQUIRED');
     const c=await this.pool().connect(); try{await c.query('BEGIN'); const current=(await c.query(`SELECT id,state FROM commerce.refund_intents WHERE id=$1 FOR UPDATE`,[id])).rows[0];
       if(!current) throw new NotFoundException('Payment exception not found');
       if(state==='CONFIRMED'&&!['SUBMITTED','UNKNOWN','RETRYABLE_FAILURE'].includes(current.state)) throw new ConflictException('Refund is not confirmable');
@@ -74,5 +74,6 @@ export class OrdersService {
   }
   async journals(){return {items:(await this.pool().query(`SELECT j.id,j.effect_key AS "effectKey",j.currency,j.created_at AS "createdAt",COALESCE(sum(e.amount_minor) FILTER(WHERE e.side='DEBIT'),0) AS debits,COALESCE(sum(e.amount_minor) FILTER(WHERE e.side='CREDIT'),0) AS credits FROM commerce.journals j LEFT JOIN commerce.journal_entries e ON e.journal_id=j.id GROUP BY j.id ORDER BY j.created_at DESC`)).rows};}
 }
+
 
 
