@@ -42,7 +42,15 @@ export class OrdersService {
       await c.query('COMMIT'); return {orderId:id,state:'CANCEL_REQUESTED',replayed:false};}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}});
   }
   async adminList(limit=50,state?:string){const n=Math.min(Math.max(Number(limit)||50,1),100); return {items:(await this.pool().query(`SELECT id,customer_id AS "customerId",amount_minor AS "amountMinor",currency,method,order_state AS "state",created_at AS "createdAt" FROM commerce.parent_orders WHERE ($1::text IS NULL OR order_state=$1) ORDER BY created_at DESC,id DESC LIMIT $2`,[state??null,n])).rows};}
-  async adminDetail(id:string){if(!UUID.test(id))throw new NotFoundException('Order not found'); return this.customerDetail('00000000-0000-0000-0000-000000000000',id).catch(async e=>{const row=(await this.pool().query(`SELECT id,customer_id AS "customerId",amount_minor AS "amountMinor",currency,method,order_state AS "state",created_at AS "createdAt" FROM commerce.parent_orders WHERE id=$1`,[id])).rows[0];if(!row)throw e;return {...row,brands:(await this.pool().query(`SELECT * FROM commerce.brand_orders WHERE parent_id=$1`,[id])).rows};});}
+  async adminDetail(id:string){
+    if(!UUID.test(id)) throw new NotFoundException('Order not found');
+    const order=(await this.pool().query(`SELECT id,customer_id AS "customerId",amount_minor AS "amountMinor",currency,method,order_state AS "state",created_at AS "createdAt",cancelled_at AS "cancelledAt" FROM commerce.parent_orders WHERE id=$1`,[id])).rows[0];
+    if(!order) throw new NotFoundException('Order not found');
+    const brands=(await this.pool().query(`SELECT bo.id,bo.brand_id AS "brandId",bo.amount_minor AS "amountMinor",json_agg(json_build_object('id',ol.id,'variantId',ol.variant_id,'quantity',ol.quantity,'totalMinor',ol.total_minor,'currency',ol.currency,'snapshot',ol.line_snapshot,'allocationId',ol.allocation_id) ORDER BY ol.id) AS lines FROM commerce.brand_orders bo LEFT JOIN commerce.order_lines ol ON ol.brand_order_id=bo.id WHERE bo.parent_id=$1 GROUP BY bo.id ORDER BY bo.id`,[id])).rows;
+    const payments=(await this.pool().query(`SELECT pa.state,pa.provider,pa.amount_minor AS "amountMinor",pa.currency FROM commerce.payment_attempts pa JOIN commerce.quotes q ON q.id=pa.quote_id JOIN commerce.admission_requests ar ON ar.quote_id=q.id JOIN commerce.parent_orders po ON po.admission_id=ar.id WHERE po.id=$1`,[id])).rows;
+    const refunds=(await this.pool().query(`SELECT ri.state,ri.amount_minor AS "amountMinor",ri.currency,ri.reason,ri.provider_ref AS "providerRef" FROM commerce.refund_intents ri JOIN commerce.captures c ON c.id=ri.capture_id JOIN commerce.payment_attempts pa ON pa.id=c.payment_attempt_id JOIN commerce.quotes q ON q.id=pa.quote_id JOIN commerce.admission_requests ar ON ar.quote_id=q.id JOIN commerce.parent_orders po ON po.admission_id=ar.id WHERE po.id=$1`,[id])).rows;
+    return {...order,brands,payments,refunds,receipt:{orderId:order.id,totalMinor:order.amountMinor,currency:order.currency,method:order.method}};
+  }
   async brandList(brandId:string){if(!UUID.test(brandId))throw new ForbiddenException('Brand access denied'); return {items:(await this.pool().query(`SELECT po.id AS "orderId",bo.id AS "brandOrderId",bo.amount_minor AS "amountMinor",po.currency,po.method,po.order_state AS "state",po.created_at AS "createdAt" FROM commerce.brand_orders bo JOIN commerce.parent_orders po ON po.id=bo.parent_id WHERE bo.brand_id=$1 ORDER BY po.created_at DESC`,[brandId])).rows};}
   async brandDetail(brandId:string, orderId:string){
     if(!UUID.test(brandId)||!UUID.test(orderId)) throw new ForbiddenException('Brand access denied');
@@ -63,7 +71,8 @@ export class OrdersService {
       if(state==='UNKNOWN'&&current.state!=='RETRYABLE_FAILURE') throw new ConflictException('Refund is not eligible for unknown-result reconciliation');
       const updated=(await c.query(`UPDATE commerce.refund_intents SET state=$2,provider_ref=COALESCE($3,provider_ref) WHERE id=$1 RETURNING id,state,reason,amount_minor AS "amountMinor",currency,provider_ref AS "providerRef"`,[id,state,providerRef?.trim()||null])).rows[0]; await c.query('COMMIT'); return {item:updated};
     }catch(err){await c.query('ROLLBACK');throw err;}finally{c.release();}
-  }  async journals(){return {items:(await this.pool().query(`SELECT j.id,j.effect_key AS "effectKey",j.currency,j.created_at AS "createdAt",COALESCE(sum(e.amount_minor) FILTER(WHERE e.side='DEBIT'),0) AS debits,COALESCE(sum(e.amount_minor) FILTER(WHERE e.side='CREDIT'),0) AS credits FROM commerce.journals j LEFT JOIN commerce.journal_entries e ON e.journal_id=j.id GROUP BY j.id ORDER BY j.created_at DESC`)).rows};}
+  }
+  async journals(){return {items:(await this.pool().query(`SELECT j.id,j.effect_key AS "effectKey",j.currency,j.created_at AS "createdAt",COALESCE(sum(e.amount_minor) FILTER(WHERE e.side='DEBIT'),0) AS debits,COALESCE(sum(e.amount_minor) FILTER(WHERE e.side='CREDIT'),0) AS credits FROM commerce.journals j LEFT JOIN commerce.journal_entries e ON e.journal_id=j.id GROUP BY j.id ORDER BY j.created_at DESC`)).rows};}
 }
 
 
