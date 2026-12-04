@@ -811,13 +811,13 @@ export class InventoryPostgresRepository {
   async releaseTrusted(authorization: WorkerAuthorizationContext, input: {
     brandId: string; allocationId: string; expectedBalanceVersion: number; idempotencyKey: string;
     sourceEventType?: string; sourceAggregateId?: string;
-  }) {
+  }, transaction?: PoolClient) {
     this.validateTrustedActor(authorization,input?.brandId,'inventory.release','inventory.release');
     if (!uuidLike(input.allocationId) || !Number.isSafeInteger(input.expectedBalanceVersion) || input.expectedBalanceVersion < 1) {
       throw failure('STOCK_RELEASE_INVALID');
     }
     await authorization.authorizeEffect('inventory.release',input.brandId);
-    return this.transaction(async (client) => this.trustedCommand(client,authorization,input.brandId,'checkout.release',
+    const operation = async (client: PoolClient) => this.trustedCommand(client,authorization,input.brandId,'checkout.release',
       input.idempotencyKey,input,async () => {
         const allocationLookup = await client.query(`SELECT id,brand_id,variant_id,location_id,checkout_id,quantity,
           dispatched_quantity,released_quantity,allocation_state FROM inventory.stock_allocations
@@ -849,7 +849,8 @@ export class InventoryPostgresRepository {
           [row.id,releasedQuantity]);
         return { state:'CANCELLED',allocationId:row.id,dispatchedQuantity:Number(row.dispatched_quantity),
           releasedQuantity,balanceVersion:result.version,eventSequence:result.eventSequence,replayed:false };
-      }));
+      });
+    return transaction ? operation(transaction) : this.transaction(operation);
   }
 
   async movement(context: BrandAccessContext, input: {
