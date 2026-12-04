@@ -14006,6 +14006,35 @@
         ]
       }
     },
+    "/api/v1/brands/{brandId}/orders/{orderId}": {
+      "get": {
+        "operationId": "getBrandOrder",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
     "/api/v1/admin/orders": {
       "get": {
         "operationId": "listAdminOrders",
@@ -14078,6 +14107,35 @@
         "parameters": [],
         "responses": {
           "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/admin/payment-exceptions/{exceptionId}/reconcile": {
+      "post": {
+        "operationId": "reconcilePayment",
+        "parameters": [
+          {
+            "name": "exceptionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
             "description": ""
           }
         },

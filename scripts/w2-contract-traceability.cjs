@@ -16,7 +16,7 @@ const APPROVED_LIVE_EXTENSIONS = new Set([
   'listCommercialRules', 'createCommercialRuleDraft', 'approveCommercialRule',
   // W3 order-management/admin read projections are owned by REN2-137/138 and are
   // intentionally outside the frozen W2 candidate operation count.
-  'listOrders', 'getOrder', 'requestCancel', 'listBrandOrders', 'listAdminOrders', 'getAdminOrder', 'listPaymentExceptions', 'listJournals',
+  'listOrders', 'getOrder', 'requestCancel', 'listBrandOrders', 'getBrandOrder', 'listAdminOrders', 'getAdminOrder', 'listPaymentExceptions', 'reconcilePayment', 'listJournals',
 ]);
 const IGNORED_CONTRACT_FIELDS = new Set(['description', 'summary', 'title', 'example', 'examples', 'externalDocs']);
 
@@ -438,3 +438,4 @@ function main() {
 if (require.main === module) main();
 
 module.exports = { checkTraceability, compareOperationContracts, extractOperations };
+
