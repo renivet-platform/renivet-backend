@@ -36,7 +36,7 @@ export class OrderCancellationEventHandler implements EventHandler {
     if (open.rowCount === 0) {
       await transaction.query(`UPDATE commerce.parent_orders SET order_state='CANCELLED', cancelled_at=COALESCE(cancelled_at, now()) WHERE id=$1 AND order_state='CANCEL_REQUESTED'`, [event.aggregateId]);
       if (order.method === 'PREPAID') {
-        await transaction.query(
+        const refund = await transaction.query(
           `INSERT INTO commerce.refund_intents(capture_id,provider,merchant_scope,amount_minor,currency,reason,state)
              SELECT c.id,c.provider,c.merchant_scope,po.amount_minor,po.currency,'ORDER_CANCELLED','INTENT'
                FROM commerce.parent_orders po
@@ -45,8 +45,18 @@ export class OrderCancellationEventHandler implements EventHandler {
               WHERE po.id=$1 AND NOT EXISTS (
                 SELECT 1 FROM commerce.refund_intents ri WHERE ri.capture_id=c.id AND ri.reason='ORDER_CANCELLED'
               )`, [event.aggregateId]);
+        if (refund.rowCount) {
+          await transaction.query(
+            `INSERT INTO platform.outbox_events(aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key)
+             SELECT 'commerce.capture', capture_id, 'payment.refund.requested', 1,
+                    jsonb_build_object('captureId', capture_id, 'refundId', id, 'amountMinor', amount_minor, 'reason', reason),
+                    'refund-requested:' || capture_id || ':' || reason
+             FROM commerce.refund_intents WHERE id = $1
+             ON CONFLICT DO NOTHING`, [refund.rows[0].id]);
+        }
       }
     }
   }
 }
+
 
