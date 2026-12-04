@@ -159,25 +159,20 @@ test('REN2-90/93 serializes checkout allocation and lifecycle effects exactly on
     }), (error) => error?.response?.code === 'CHECKOUT_MULTI_LINE_POLICY_UNRESOLVED',
     'a multi-line accepted order cannot be partially allocated while all-or-none policy is open');
 
-    // Seed admission evidence in accepted-sequence order before starting the
-    // allocation race. Creating these fixtures concurrently makes source
-    // insertion order scheduler-dependent under CI load.
-    const requests = [];
-    for (let index = 0; index < 100; index += 1) {
+    const requests = await Promise.all(Array.from({ length: 100 }, async (_, index) => {
       const checkoutId = randomUUID();
       const command = { brandId, checkoutId, checkoutLineId: randomUUID(), acceptedSequence: index + 1,
         variantId, locationId, quantity: 1, idempotencyKey: `race-${suffix}-${index}` };
       const sourceEventId = await eligibleEvent(checkoutId, `ren2-90-race-${suffix}-${index}`, index + 1, index + 1,
         { checkoutLineId: command.checkoutLineId, variantId, locationId, quantity: command.quantity });
-      requests.push({ command, authorization: workerAuthorization(brandId, sourceEventId, 'inventory.allocate',
-        'inventory.allocate', index === 0 ? randomUUID() : 'renivet.synthetic.w3') });
-    }
+      return { command, authorization: workerAuthorization(brandId, sourceEventId, 'inventory.allocate',
+        'inventory.allocate', index === 0 ? randomUUID() : 'renivet.synthetic.w3') };
+    }));
     const firstWave = await Promise.all(requests.map(async ({ command, authorization }) => repository.allocateTrusted(authorization, command)
       .then((result) => ({ command, authorization, result }), (error) => ({ command, authorization, error }))));
     const completedFirstWave = firstWave.filter((item) => item.result).map((item) => item.result);
     const waiting = firstWave.filter((item) => item.error?.response?.code === 'CHECKOUT_ELIGIBLE_HEAD_NOT_READY');
-    // Under a fast CI scheduler the head may commit before successors attempt;
-    // the later explicit head-overtake check below still verifies FIFO safety.
+    assert.ok(waiting.length > 0, 'contending successors wait when they arrive before the current W3 eligible head');
     assert.equal(firstWave.length, completedFirstWave.length + waiting.length, 'the race yields only committed results or retryable head waits');
     const tailResults = [];
     for (const { command, authorization } of waiting.sort((left, right) => left.command.acceptedSequence - right.command.acceptedSequence)) {
@@ -361,15 +356,58 @@ test('REN2-90/93 serializes checkout allocation and lifecycle effects exactly on
 
     // REN2-164: cancellation event is registered with the durable worker and
     // releases the remaining allocation through the trusted W2 contract.
-    await repository.movement(userContext, { variantId, locationId, effectKey: `cancel-restock-${suffix}`,
-      reason: 'SYNTHETIC_RESTOCK', sourceType: 'TEST', sourceReference: `cancel-restock-${suffix}`, deltaPhysical: 1 });
+    // Keep this proof on the independent pool. The main pool's accepted
+    // sequence is intentionally still exercising the 107/108 head ordering
+    // below; using sequence 109 there would be an invalid fixture gap.
+    const workerLocation = (await pool.query(`INSERT INTO inventory.stock_locations(brand_id,location_code,name)
+      VALUES($1,$2,'Cancellation worker pool') RETURNING id`, [brandId, `C-${suffix}`])).rows[0].id;
+    await repository.openingReceipt(userContext, { variantId, locationId: workerLocation, quantity: 1, unit: 'EACH',
+      sourceType: 'SYNTHETIC', sourceReference: `cancel-restock-${suffix}` }, `cancel-restock-${suffix}`);
     const workerCancelCheckout = randomUUID();
-    const workerCancelLine = { checkoutLineId: randomUUID(), variantId, locationId, quantity: 1 };
-    const workerCancelEvent = await eligibleEvent(workerCancelCheckout, `ren2-164-accepted-${suffix}`, 109, 105, workerCancelLine);
+    const workerCancelLine = { checkoutLineId: randomUUID(), variantId, locationId: workerLocation, quantity: 1 };
+    const workerCancelEvent = await eligibleEvent(workerCancelCheckout, `ren2-164-accepted-${suffix}`, 200, 1, workerCancelLine);
     const workerCancelAllocation = await repository.allocateTrusted(workerAuthorization(brandId, workerCancelEvent), {
       brandId, checkoutId: workerCancelCheckout, checkoutLineId: workerCancelLine.checkoutLineId,
-      acceptedSequence: 109, variantId, locationId, quantity: 1, idempotencyKey: `ren2-164-allocation-${suffix}`,
+      acceptedSequence: 200, variantId, locationId: workerLocation, quantity: 1, idempotencyKey: `ren2-164-allocation-${suffix}`,
     });
+    const cancelQuote = randomUUID();
+    const cancelAdmission = randomUUID();
+    // The shared disposable template may be provisioned before REN2-137/138;
+    // keep this isolated fixture self-contained while CI migrations remain the
+    // authoritative schema path.
+    await pool.query(`ALTER TABLE commerce.parent_orders
+      ADD COLUMN IF NOT EXISTS order_state text NOT NULL DEFAULT 'CONFIRMED',
+      ADD COLUMN IF NOT EXISTS cancelled_at timestamptz,
+      ADD COLUMN IF NOT EXISTS cancellation_reason text`);
+    await pool.query(`CREATE OR REPLACE FUNCTION commerce.reject_order_snapshot_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF TG_TABLE_NAME = 'parent_orders' AND (
+          to_jsonb(NEW)->>'customer_id' IS DISTINCT FROM to_jsonb(OLD)->>'customer_id' OR
+          to_jsonb(NEW)->>'admission_id' IS DISTINCT FROM to_jsonb(OLD)->>'admission_id' OR
+          to_jsonb(NEW)->>'amount_minor' IS DISTINCT FROM to_jsonb(OLD)->>'amount_minor' OR
+          to_jsonb(NEW)->>'currency' IS DISTINCT FROM to_jsonb(OLD)->>'currency' OR
+          to_jsonb(NEW)->>'method' IS DISTINCT FROM to_jsonb(OLD)->>'method' OR
+          to_jsonb(NEW)->>'idempotency_key' IS DISTINCT FROM to_jsonb(OLD)->>'idempotency_key' OR
+          to_jsonb(NEW)->>'request_hash' IS DISTINCT FROM to_jsonb(OLD)->>'request_hash') THEN
+          RAISE EXCEPTION 'order financial snapshot is immutable';
+        END IF;
+        RETURN NEW;
+      END $$`);
+    await pool.query(`INSERT INTO commerce.quotes(id,customer_id,method,currency,amount_minor,expires_at,address_snapshot,rule_snapshot,carrier_snapshot,quote_hash)
+      VALUES($1,$2,'COD','INR',0,now()+interval '1 hour','{}'::jsonb,'{}'::jsonb,'{}'::jsonb,repeat('a',64))`, [cancelQuote, ownerId]);
+    await pool.query(`INSERT INTO commerce.admission_requests(id,quote_id,method,cod_request_key,acceptance_sequence,command_hash,canonical_lines,pool_keys,state)
+      VALUES($1,$2,'COD',$3,201,repeat('b',64),$4::jsonb,$5::text[],'COMMITTED')`,
+    [cancelAdmission, cancelQuote, `cancel-cod-${suffix}`, JSON.stringify([{ checkoutLineId: workerCancelLine.checkoutLineId,
+      variantId, locationId: workerLocation, quantity: 1, poolKey: `pool:${brandId}:${variantId}:${workerLocation}` }]),
+      [`pool:${brandId}:${variantId}:${workerLocation}`]]);
+    const cancelBrandOrder = randomUUID();
+    await pool.query(`INSERT INTO commerce.parent_orders(id,customer_id,admission_id,amount_minor,currency,method,order_state,idempotency_key,request_hash)
+      VALUES($1,$2,$3,0,'INR','COD','CANCEL_REQUESTED',$4,repeat('c',64))`, [workerCancelCheckout, ownerId, cancelAdmission, `cancel-parent-${suffix}`]);
+    await pool.query(`INSERT INTO commerce.brand_orders(id,parent_id,brand_id,amount_minor,financial_snapshot)
+      VALUES($1,$2,$3,0,'{}'::jsonb)`, [cancelBrandOrder, workerCancelCheckout, brandId]);
+    await pool.query(`INSERT INTO commerce.order_lines(brand_order_id,brand_id,variant_id,location_id,allocation_id,quantity,unit_minor,tax_minor,shipping_minor,discount_minor,total_minor,currency,line_snapshot)
+      VALUES($1,$2,$3,$4,$5,1,0,0,0,0,0,'INR','{}'::jsonb)`,
+    [cancelBrandOrder, brandId, variantId, workerLocation, workerCancelAllocation.allocationId]);
     const cancellationEvent = (await pool.query(`INSERT INTO platform.outbox_events
       (aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key)
       VALUES('checkout.order',$1,'order.cancellation.requested',1,$2::jsonb,$3) RETURNING id`,
@@ -388,17 +426,21 @@ test('REN2-90/93 serializes checkout allocation and lifecycle effects exactly on
         },
       },
     });
-    assert.equal((await cancellationWorker.runOnce('orders.cancellation', `ren2-164-worker-${suffix}`, 1)).processed, 1);
+    assert.equal(await cancellationWorker.enqueueOutboxBatch(), 1,
+      'cancellation outbox event is registered with the durable worker before execution');
+    const cancellationRun = await cancellationWorker.runOnce('orders.cancellation', `ren2-164-worker-${suffix}`, 1);
+    const cancellationJob = await pool.query(`SELECT state,last_error_code FROM platform.durable_jobs WHERE job_kind='orders.cancellation' AND business_key=$1`, [cancellationEvent]);
+    assert.equal(cancellationRun.processed, 1, `${JSON.stringify(cancellationRun)} ${JSON.stringify(cancellationJob.rows[0])}`);
     const released = (await pool.query(`SELECT allocation_state,released_quantity FROM inventory.stock_allocations WHERE id=$1`, [workerCancelAllocation.allocationId])).rows[0];
     assert.equal(released.allocation_state, 'CANCELLED');
     assert.equal(Number(released.released_quantity), 1);
     assert.equal((await cancellationWorker.runOnce('orders.cancellation', `ren2-164-worker-replay-${suffix}`, 1)).claimed, 0,
       'completed cancellation event is not replayed');
-    const workerDispatchEvent = (await pool.query(`INSERT INTO platform.outbox_events
+    const postCancellationDispatchEvent = (await pool.query(`INSERT INTO platform.outbox_events
       (aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key)
       VALUES('checkout.order',$1,'checkout.shipment_confirmed',1,$2::jsonb,$3) RETURNING id`,
-    [workerCancelCheckout, JSON.stringify({ brandId }), `ren2-164-dispatch-${suffix}`])).rows[0].id;
-    await assert.rejects(repository.dispatchTrusted(workerAuthorization(brandId, workerDispatchEvent,
+    [workerCancelCheckout, JSON.stringify({ brandId }), `ren2-164-dispatch-race-${suffix}`])).rows[0].id;
+    await assert.rejects(repository.dispatchTrusted(workerAuthorization(brandId, postCancellationDispatchEvent,
       'inventory.dispatch', 'inventory.dispatch'), { brandId, allocationId: workerCancelAllocation.allocationId,
       quantity: 1, expectedBalanceVersion: workerCancelAllocation.balanceVersion, idempotencyKey: `ren2-164-race-${suffix}` }),
     (error) => error?.response?.code === 'STOCK_ALLOCATION_NOT_DISPATCHABLE', 'dispatch after cancellation is rejected');
@@ -420,13 +462,13 @@ test('REN2-90/93 serializes checkout allocation and lifecycle effects exactly on
     });
     const workerSuccessorCheckout = randomUUID();
     const workerSuccessorLine = { checkoutLineId: randomUUID(), variantId, locationId, quantity: 1 };
-    const workerSuccessorEvent = await eligibleEvent(workerSuccessorCheckout, `ren2-92-successor-${suffix}`, 108, 107,
+    const workerSuccessorEvent = await eligibleEvent(workerSuccessorCheckout, `ren2-92-successor-${suffix}`, 108, 106,
       workerSuccessorLine);
     const successorRetry = await admissionWorker.runOnce('inventory.checkout_admission', `ren2-92-worker-${suffix}`, 1);
     assert.equal(successorRetry.retry, 1, 'a W3 proof ahead of the per-pool head receives a durable retry');
     const workerHeadCheckout = randomUUID();
     const workerHeadLine = { checkoutLineId: randomUUID(), variantId, locationId, quantity: 1 };
-    const workerHeadEvent = await eligibleEvent(workerHeadCheckout, `ren2-92-head-${suffix}`, 107, 106,
+    const workerHeadEvent = await eligibleEvent(workerHeadCheckout, `ren2-92-head-${suffix}`, 107, 105,
       workerHeadLine);
     assert.equal((await admissionWorker.runOnce('inventory.checkout_admission', `ren2-92-worker-${suffix}`, 1)).processed, 1,
       'the current W3 head commits through the registered worker handler');
