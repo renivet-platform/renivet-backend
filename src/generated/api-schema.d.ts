@@ -9719,4 +9719,4 @@ export interface operations {
             };
         };
     };
-}\n
+}
