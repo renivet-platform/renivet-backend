@@ -17,5 +17,4 @@ export function createCommerceWorkerHandlers(paymentProvider: PaymentProviderAda
     ...(cancellation ? [cancellation] : []),
   ]);
 }
-
-
+// Registry wiring is intentionally dependency-injected so cancellation uses the same inventory infrastructure.
