@@ -13671,6 +13671,35 @@
         ]
       }
     },
+    "/api/v1/checkout/quotes/{quoteId}": {
+      "get": {
+        "operationId": "getQuote",
+        "parameters": [
+          {
+            "name": "quoteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Customer commerce"
+        ]
+      }
+    },
     "/api/v1/checkout/cod": {
       "post": {
         "operationId": "placeCodOrder",
