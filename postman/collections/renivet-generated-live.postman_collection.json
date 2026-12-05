@@ -2388,6 +2388,28 @@
       "response": []
     },
     {
+      "name": "getQuote",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/checkout/quotes/{{quoteId}}",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "checkout",
+            "quotes",
+            "{{quoteId}}"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: GET /api/v1/checkout/quotes/{quoteId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
       "name": "HealthController_check",
       "request": {
         "method": "GET",
@@ -2953,3 +2975,4 @@
     }
   ]
 }
+
