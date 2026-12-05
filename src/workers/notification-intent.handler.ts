@@ -35,9 +35,13 @@ export class NotificationIntentEventHandler implements EventHandler {
       templateKey = 'payment.refund.requested';
     }
     if (typeof recipientId !== 'string') throw invalid('NOTIFICATION_RECIPIENT_NOT_FOUND');
-    await client.query(`SELECT commerce.enqueue_notification_intent($1,$2,'EMAIL',$3,$4::jsonb)`, [
+    const intent = (await client.query(`SELECT commerce.enqueue_notification_intent($1,$2,'EMAIL',$3,$4::jsonb) AS id`, [
       event.id, recipientId, templateKey, JSON.stringify(data),
-    ]);
+    ])).rows[0]?.id;
+    if (typeof intent !== 'string') throw invalid('NOTIFICATION_INTENT_CREATE_FAILED');
+    await client.query(`INSERT INTO platform.outbox_events(aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key)
+      VALUES('commerce.notification',$1,'notification.delivery.requested',1,$2::jsonb,$3)
+      ON CONFLICT (aggregate_type,aggregate_id,event_key) DO NOTHING`, [intent, JSON.stringify({ intentId: intent }), `notification-delivery:${intent}`]);
   }
 }
 
@@ -62,4 +66,5 @@ export class NotificationDeliveryEventHandler implements EventHandler {
     await client.query(`UPDATE commerce.notification_intents SET state='SENT',provider_ref=$2,attempt_count=attempt_count+1,next_attempt_at=now(),last_error_code=NULL,updated_at=now() WHERE id=$1`, [intent.id, result.providerRef]);
   }
 }
+
 
