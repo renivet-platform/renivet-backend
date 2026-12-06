@@ -21,6 +21,8 @@ test('staging HTTP server is live while Swagger and unfinished commerce routes s
     env: {
       ...process.env,
       NODE_ENV: 'staging',
+      RAZORPAY_MODE: 'mock',
+      DELHIVERY_MODE: 'mock',
       HOST: '127.0.0.1',
       PORT: String(port),
       DATABASE_URL: 'postgres://app:stage-test-only@localhost:5432/renivet',
@@ -74,3 +76,4 @@ test('staging HTTP server is live while Swagger and unfinished commerce routes s
     }
   }
 });
+

@@ -12,7 +12,7 @@ export class PaymentRecoveryEventHandler implements EventHandler {
     if (typeof payload?.attemptId !== 'string') throw Object.assign(new Error('PAYMENT_ATTEMPT_INVALID'), { code: 'PAYMENT_ATTEMPT_INVALID' });
     const attempt = (await client.query(`SELECT pa.*,q.quote_hash FROM commerce.payment_attempts pa JOIN commerce.quotes q ON q.id=pa.quote_id WHERE pa.id=$1 FOR UPDATE`, [payload.attemptId])).rows[0];
     if (!attempt) throw Object.assign(new Error('PAYMENT_ATTEMPT_NOT_FOUND'), { code: 'PAYMENT_ATTEMPT_NOT_FOUND' });
-    const payment = await this.provider.getPayment(attempt.provider_order_ref);
+    const payment = await this.provider.getPayment(attempt.provider_payment_ref ?? attempt.provider_order_ref);
     if (payment.amountMinor !== String(attempt.amount_minor) || payment.currency !== attempt.currency) {
       await client.query(`UPDATE commerce.payment_attempts SET state='UNKNOWN',updated_at=now() WHERE id=$1`, [attempt.id]);
       return;
@@ -53,4 +53,5 @@ export class RefundReconciliationEventHandler implements EventHandler {
     await client.query(`UPDATE commerce.refund_intents SET state=$2,provider_ref=$3,attempt_count=attempt_count+1,updated_at=now() WHERE id=$1`, [refund.id, response.state === 'CONFIRMED' ? 'CONFIRMED' : response.state === 'FAILED' ? 'RETRYABLE_FAILURE' : 'SUBMITTED', response.providerRefundRef]);
   }
 }
+
 
