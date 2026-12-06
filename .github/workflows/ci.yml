@@ -493,6 +493,8 @@ jobs:
           docker run --detach --name renivet-backend-ci \
             --publish 127.0.0.1:49000:4000 \
             --env NODE_ENV=staging \
+            --env RAZORPAY_MODE=mock \
+            --env DELHIVERY_MODE=mock \
             --env HOST=0.0.0.0 \
             --env DATABASE_URL=postgres://ci:dummy@db.invalid:5432/renivet \
             --env REDIS_URL=redis://cache.invalid:6379 \
