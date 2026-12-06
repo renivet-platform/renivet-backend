@@ -2345,6 +2345,29 @@
       "response": []
     },
     {
+      "name": "mockCapturePaymentAttempt",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/checkout/payment-attempts/{{attemptId}}/mock-capture",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "checkout",
+            "payment-attempts",
+            "{{attemptId}}",
+            "mock-capture"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/checkout/payment-attempts/{attemptId}/mock-capture. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
       "name": "createQuote",
       "request": {
         "method": "POST",
@@ -2406,6 +2429,29 @@
           ]
         },
         "description": "Generated from implemented OpenAPI: GET /api/v1/checkout/quotes/{quoteId}. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
+      },
+      "response": []
+    },
+    {
+      "name": "mockConfirmRefund",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{apiBaseUrl}}/api/v1/checkout/refunds/{{refundId}}/mock-confirm",
+          "host": [
+            "{{apiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "checkout",
+            "refunds",
+            "{{refundId}}",
+            "mock-confirm"
+          ]
+        },
+        "description": "Generated from implemented OpenAPI: POST /api/v1/checkout/refunds/{refundId}/mock-confirm. Add synthetic variables, authentication, body and assertions before use; not an executable acceptance test."
       },
       "response": []
     },

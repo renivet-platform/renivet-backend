@@ -15,7 +15,7 @@ export class CommerceService {
   private readonly paymentProvider: PaymentProviderAdapter;
   private readonly deliveryProvider: DelhiveryProviderAdapter;
   constructor(private readonly infrastructure: IdentityInfrastructure, @Optional() paymentProvider?: PaymentProviderAdapter, @Optional() deliveryProvider?: DelhiveryProviderAdapter) {
-    this.paymentProvider = paymentProvider ?? createRazorpayProviderFromEnvironment();
+    this.paymentProvider = paymentProvider ?? createRazorpayProviderFromEnvironment(process.env, infrastructure.redis ?? undefined);
     this.deliveryProvider = deliveryProvider ?? createDelhiveryProviderFromEnvironment();
   }
   private pool(): Pool { if (!this.infrastructure.pool) throw new Error('Commerce database is unavailable'); return this.infrastructure.pool; }
@@ -145,6 +145,23 @@ export class CommerceService {
     const row=(await this.pool().query(`SELECT pa.id,pa.quote_id AS "quoteId",pa.provider,pa.provider_order_ref AS "providerOrderRef",pa.provider_payment_ref AS "providerPaymentRef",pa.amount_minor AS "amountMinor",pa.currency,pa.state,pa.created_at AS "createdAt",pa.updated_at AS "updatedAt" FROM commerce.payment_attempts pa JOIN commerce.quotes q ON q.id=pa.quote_id WHERE pa.id=$1 AND q.customer_id=$2`,[id,actor.customerId])).rows[0];
     if(!row) throw new NotFoundException('Payment attempt not found'); return row;
   }
+  async markMockPaymentCaptured(id:string, actor:Actor) {
+    this.actor(actor); if(process.env.NODE_ENV === 'production' || process.env.RAZORPAY_MODE !== 'mock' || process.env.RENIVET_ALLOW_DISPOSABLE_SEED !== '1') throw new ForbiddenException('Mock capture is disposable-only');
+    const row=(await this.pool().query(`SELECT pa.provider_payment_ref AS "providerPaymentRef",q.customer_id AS "customerId" FROM commerce.payment_attempts pa JOIN commerce.quotes q ON q.id=pa.quote_id WHERE pa.id=$1 AND q.customer_id=$2`,[id,actor.customerId])).rows[0];
+    if(!row) throw new NotFoundException('Payment attempt not found');
+    const provider=this.paymentProvider as unknown as { markMockPaymentCaptured?: (ref:string)=>Promise<unknown> };
+    if(typeof provider.markMockPaymentCaptured !== 'function') throw new ForbiddenException('Mock provider unavailable');
+    await provider.markMockPaymentCaptured(row.providerPaymentRef); return {attemptId:id,state:'CAPTURE_READY'};
+  }
+  async markMockRefundConfirmed(refundId:string, actor:Actor) {
+    this.actor(actor); if(process.env.NODE_ENV === 'production' || process.env.RAZORPAY_MODE !== 'mock' || process.env.RENIVET_ALLOW_DISPOSABLE_SEED !== '1') throw new ForbiddenException('Mock refund confirmation is disposable-only');
+    if(!UUID.test(refundId)) throw new UnprocessableEntityException('Invalid refund intent');
+    const row=(await this.pool().query(`SELECT provider_ref AS "providerRef",capture_id AS "captureId" FROM commerce.refund_intents WHERE id=$1`,[refundId])).rows[0];
+    if(!row?.providerRef) throw new ConflictException('Refund provider reference unavailable');
+    const provider=this.paymentProvider as unknown as { markMockRefundConfirmed?: (ref:string)=>Promise<unknown> };
+    if(typeof provider.markMockRefundConfirmed !== 'function') throw new ForbiddenException('Mock provider unavailable');
+    await provider.markMockRefundConfirmed(row.providerRef); return {refundId,state:'CONFIRMATION_READY'};
+  }
   async razorpayWebhook(payload:Record<string,unknown>, signature:string|undefined, providerEventId:string|undefined, rawBody?:string) {
     if(!signature||!providerEventId||providerEventId.length>160||!this.paymentProvider.verifyWebhook?.(rawBody ?? JSON.stringify(payload), signature)) throw new ForbiddenException('Webhook authentication failed');
     const attemptId=typeof payload.paymentAttemptId==='string'?payload.paymentAttemptId:''; const orderRef=typeof payload.providerOrderRef==='string'?payload.providerOrderRef:''; const captureRef=typeof payload.providerCaptureRef==='string'?payload.providerCaptureRef:''; const paymentRef=typeof payload.providerPaymentRef==='string'?payload.providerPaymentRef:'';
@@ -193,5 +210,4 @@ export class CommerceService {
   async createRuleDraft(input:{ruleKind?:string;scopeKey?:string;config?:Record<string,unknown>;validFrom?:string;validTo?:string},actor:AdminActor) { this.adminActor(actor); if(!['TAX','COMMISSION','SHIPPING','DISCOUNT'].includes(input.ruleKind??'')||!input.scopeKey||!input.config)throw new UnprocessableEntityException('Invalid commercial rule'); return this.tx(async c=>{const v=Number((await c.query(`SELECT COALESCE(max(version),0)+1 AS version FROM commerce.rule_versions WHERE rule_kind=$1 AND scope_key=$2`,[input.ruleKind,input.scopeKey])).rows[0].version); return (await c.query(`INSERT INTO commerce.rule_versions(rule_kind,scope_key,version,state,config,valid_from,valid_to,maker_id) VALUES($1,$2,$3,'DRAFT',$4,$5,$6,$7) RETURNING id,rule_kind AS "ruleKind",scope_key AS "scopeKey",version,state,config`,[input.ruleKind,input.scopeKey,v,JSON.stringify(input.config),input.validFrom??new Date().toISOString(),input.validTo??null,actor.actorId])).rows[0]; }); }
   async approveRule(id:string,actor:AdminActor) { this.adminActor(actor); return this.tx(async c=>{const row=(await c.query(`UPDATE commerce.rule_versions SET state='APPROVED',checker_id=$1 WHERE id=$2 AND state='DRAFT' AND maker_id<>$1 RETURNING id,rule_kind AS "ruleKind",scope_key AS "scopeKey",version,state,config`,[actor.actorId,id])).rows[0]; if(!row)throw new ForbiddenException('RULE_APPROVAL_DENIED'); return row;}); }
 }
-
 

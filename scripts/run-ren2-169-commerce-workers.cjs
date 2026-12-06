@@ -10,6 +10,7 @@ const { CheckoutOrchestrationService } = require('../dist/modules/commerce/check
 const { DurableWorker } = require('../dist/workers/durable-worker.js');
 const { createCommerceWorkerHandlers } = require('../dist/workers/commerce-worker-registry.js');
 const { createRazorpayProviderFromEnvironment } = require('../dist/modules/commerce/provider-adapters.js');
+const { DatabaseWorkerAuthorizationService } = require('../dist/workers/worker-authorization.js');
 
 function assertDisposable(url) {
   if (process.env.NODE_ENV === 'production' || process.env.RENIVET_ALLOW_DISPOSABLE_WORKERS !== '1') throw new Error('Set RENIVET_ALLOW_DISPOSABLE_WORKERS=1 for disposable workers only.');
@@ -26,7 +27,17 @@ async function main() {
   const infrastructure = { pool };
   const provider = createRazorpayProviderFromEnvironment(process.env);
   const handlers = createCommerceWorkerHandlers(provider, { send: async ({ templateKey }) => ({ providerRef: `synthetic-notification:${templateKey}:${Date.now()}` }) }, infrastructure);
-  const worker = new DurableWorker(pool, handlers, { maxAttempts: 3, baseRetryDelayMs: 5, maxRetryDelayMs: 100, jitterMs: 0, random: () => 0 });
+  const workerAuthorization = new DatabaseWorkerAuthorizationService(pool, {
+    async authenticate() {
+      return {
+        id: 'renivet.disposable.w3.worker',
+        active: true,
+        permittedConsumers: ['payments.reconcile', 'payments.refunds', 'notifications.intents', 'notifications.delivery', 'order.cancellation'],
+        provenance: 'internal.disposable.worker',
+      };
+    },
+  });
+  const worker = new DurableWorker(pool, handlers, { maxAttempts: 3, baseRetryDelayMs: 5, maxRetryDelayMs: 100, jitterMs: 0, random: () => 0, workerAuthorization });
   const orchestrator = new CheckoutOrchestrationService(infrastructure);
   const admissions = (await pool.query(`SELECT a.id,a.command_hash FROM commerce.admission_requests a WHERE a.state='ACCEPTED' ORDER BY a.acceptance_sequence FOR UPDATE`)).rows;
   const committed = [];
@@ -47,5 +58,4 @@ async function main() {
 }
 
 main().catch(async (error) => { console.error(error.message); process.exitCode = 1; });
-
 
