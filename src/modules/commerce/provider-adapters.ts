@@ -1,0 +1,90 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { PaymentProviderAdapter, ProviderPayment, ProviderRefund } from './payment-provider.adapter';
+
+export type ProviderRuntimeConfig = Readonly<{
+  mode: 'mock' | 'sandbox' | 'production';
+  keyId?: string;
+  keySecret?: string;
+  webhookSecret?: string;
+  baseUrl?: string;
+}>;
+
+function jsonResponse(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object') throw new Error('Provider returned an invalid response');
+  return value as Record<string, unknown>;
+}
+
+/** One adapter for mock, sandbox and production. Business code never branches on provider mode. */
+export class RazorpayProviderAdapter implements PaymentProviderAdapter {
+  constructor(private readonly config: ProviderRuntimeConfig, private readonly request: typeof fetch = fetch) {
+    if (config.mode !== 'mock' && (!config.keyId || !config.keySecret || !config.baseUrl)) {
+      throw new Error('Razorpay credentials and base URL are required outside mock mode');
+    }
+  }
+
+  private async http(path: string, init: RequestInit): Promise<Record<string, unknown>> {
+    const response = await this.request(`${this.config.baseUrl}${path}`, {
+      ...init,
+      headers: { 'content-type': 'application/json', authorization: `Basic ${Buffer.from(`${this.config.keyId}:${this.config.keySecret}`).toString('base64')}`, ...(init.headers ?? {}) },
+    });
+    const body = jsonResponse(await response.json().catch(() => ({})));
+    if (!response.ok) throw new Error(`Razorpay request failed (${response.status})`);
+    return body;
+  }
+
+  async createPaymentOrder(input: { providerOrderRef: string; amountMinor: string; currency: string }): Promise<ProviderPayment> {
+    if (this.config.mode === 'mock') return { providerOrderRef: input.providerOrderRef, providerPaymentRef: `mock_payment_${input.providerOrderRef}`, state: 'PENDING', amountMinor: input.amountMinor, currency: input.currency };
+    const body = await this.http('/v1/orders', { method: 'POST', body: JSON.stringify({ amount: Number(input.amountMinor), currency: input.currency, receipt: input.providerOrderRef, notes: { renivetOrderRef: input.providerOrderRef } }) });
+    return { providerOrderRef: String(body.id), providerPaymentRef: '', state: 'PENDING', amountMinor: String(body.amount), currency: String(body.currency) };
+  }
+
+  async getPayment(providerPaymentRef: string): Promise<ProviderPayment> {
+    if (this.config.mode === 'mock') return { providerOrderRef: providerPaymentRef.replace(/^mock_payment_/, ''), providerPaymentRef, state: 'CAPTURED', amountMinor: '0', currency: 'INR' };
+    const body = await this.http(`/v1/payments/${encodeURIComponent(providerPaymentRef)}`, { method: 'GET' });
+    const status = String(body.status ?? '');
+    return { providerOrderRef: String(body.order_id ?? ''), providerPaymentRef, state: status === 'captured' ? 'CAPTURED' : status === 'failed' ? 'FAILED' : status === 'authorized' ? 'PENDING' : 'UNKNOWN', amountMinor: String(body.amount ?? ''), currency: String(body.currency ?? '') };
+  }
+
+  async submitRefund(input: { providerCaptureRef: string; amountMinor: string; idempotencyKey: string }): Promise<ProviderRefund> {
+    if (this.config.mode === 'mock') return { providerRefundRef: `mock_refund_${input.idempotencyKey}`, state: 'CONFIRMED', amountMinor: input.amountMinor };
+    const body = await this.http(`/v1/payments/${encodeURIComponent(input.providerCaptureRef)}/refund`, { method: 'POST', headers: { 'x-razorpay-idempotency-key': input.idempotencyKey }, body: JSON.stringify({ amount: Number(input.amountMinor) }) });
+    return { providerRefundRef: String(body.id), state: String(body.status) === 'processed' ? 'CONFIRMED' : String(body.status) === 'failed' ? 'FAILED' : 'PENDING', amountMinor: String(body.amount ?? input.amountMinor) };
+  }
+
+  async getRefund(providerRefundRef: string): Promise<ProviderRefund> {
+    if (this.config.mode === 'mock') return { providerRefundRef, state: 'CONFIRMED', amountMinor: '0' };
+    const body = await this.http(`/v1/refunds/${encodeURIComponent(providerRefundRef)}`, { method: 'GET' });
+    const status = String(body.status ?? '');
+    return { providerRefundRef, state: status === 'processed' ? 'CONFIRMED' : status === 'failed' ? 'FAILED' : status === 'pending' ? 'PENDING' : 'UNKNOWN', amountMinor: String(body.amount ?? '') };
+  }
+
+  verifyWebhook(rawBody: string, signature: string): boolean {
+    if (!this.config.webhookSecret || !signature) return false;
+    const expected = createHmac('sha256', this.config.webhookSecret).update(rawBody).digest('hex');
+    const actual = Buffer.from(signature, 'utf8');
+    const digest = Buffer.from(expected, 'utf8');
+    return actual.length === digest.length && timingSafeEqual(actual, digest);
+  }
+}
+
+export type DeliveryServiceability = Readonly<{ serviceable: boolean; codEligible: boolean; carrier: string; rawReference?: string }>;
+
+export class DelhiveryProviderAdapter {
+  constructor(private readonly config: { mode: 'mock' | 'sandbox' | 'production'; apiToken?: string; baseUrl?: string }, private readonly request: typeof fetch = fetch) {
+    if (config.mode !== 'mock' && (!config.apiToken || !config.baseUrl)) throw new Error('Delhivery credentials and base URL are required outside mock mode');
+  }
+
+  async checkServiceability(pin: string): Promise<DeliveryServiceability> {
+    if (!/^[1-9][0-9]{5}$/.test(pin)) throw new Error('Invalid PIN');
+    if (this.config.mode === 'mock') return { serviceable: pin.startsWith('560') || pin.startsWith('110'), codEligible: pin.startsWith('560'), carrier: 'synthetic-delhivery' };
+    const response = await this.request(`${this.config.baseUrl}/c/api/pin-codes/json/?filter_codes=${encodeURIComponent(pin)}`, { headers: { authorization: `Token ${this.config.apiToken}` } });
+    if (!response.ok) throw new Error(`Delhivery request failed (${response.status})`);
+    const body = jsonResponse(await response.json());
+    const entries = Array.isArray(body.delivery_codes) ? body.delivery_codes : [];
+    const first = entries[0] as Record<string, unknown> | undefined;
+    const postal = first?.postal_code as Record<string, unknown> | undefined;
+    const cod = String(postal?.cod ?? first?.cod ?? '').toLowerCase() === 'true';
+    return { serviceable: entries.length > 0, codEligible: cod, carrier: 'delhivery', rawReference: pin };
+  }
+}
+
