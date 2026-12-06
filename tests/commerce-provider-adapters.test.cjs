@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { RazorpayProviderAdapter, DelhiveryProviderAdapter } = require('../dist/modules/commerce/provider-adapters');
+const { RazorpayProviderAdapter, DelhiveryProviderAdapter, createRazorpayProviderFromEnvironment, createDelhiveryProviderFromEnvironment } = require('../dist/modules/commerce/provider-adapters');
 
 test('mock Razorpay exercises the same payment and refund contract deterministically', async () => {
   const adapter = new RazorpayProviderAdapter({ mode: 'mock' });
@@ -33,5 +33,7 @@ test('mock Delhivery returns deterministic serviceability and COD eligibility', 
 test('non-mock adapters fail closed without credentials', () => {
   assert.throws(() => new RazorpayProviderAdapter({ mode: 'sandbox' }), /credentials/);
   assert.throws(() => new DelhiveryProviderAdapter({ mode: 'production' }), /credentials/);
+  assert.throws(() => createRazorpayProviderFromEnvironment({ NODE_ENV: 'production' }), /credentials/);
+  assert.throws(() => createDelhiveryProviderFromEnvironment({ NODE_ENV: 'staging' }), /credentials/);
 });
 
