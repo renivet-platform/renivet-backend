@@ -13787,6 +13787,64 @@
         ]
       }
     },
+    "/api/v1/checkout/payment-attempts/{attemptId}/mock-capture": {
+      "post": {
+        "operationId": "mockCapturePaymentAttempt",
+        "parameters": [
+          {
+            "name": "attemptId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Customer commerce"
+        ]
+      }
+    },
+    "/api/v1/checkout/refunds/{refundId}/mock-confirm": {
+      "post": {
+        "operationId": "mockConfirmRefund",
+        "parameters": [
+          {
+            "name": "refundId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Customer commerce"
+        ]
+      }
+    },
     "/api/v1/payments/razorpay/webhook": {
       "post": {
         "operationId": "razorpayWebhook",
