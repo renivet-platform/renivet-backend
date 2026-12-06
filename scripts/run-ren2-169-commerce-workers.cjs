@@ -9,7 +9,7 @@ const { Pool } = require('pg');
 const { CheckoutOrchestrationService } = require('../dist/modules/commerce/checkout-orchestration.service.js');
 const { DurableWorker } = require('../dist/workers/durable-worker.js');
 const { createCommerceWorkerHandlers } = require('../dist/workers/commerce-worker-registry.js');
-const { SyntheticRazorpayAdapter } = require('../dist/modules/commerce/payment-provider.adapter.js');
+const { createRazorpayProviderFromEnvironment } = require('../dist/modules/commerce/provider-adapters.js');
 
 function assertDisposable(url) {
   if (process.env.NODE_ENV === 'production' || process.env.RENIVET_ALLOW_DISPOSABLE_WORKERS !== '1') throw new Error('Set RENIVET_ALLOW_DISPOSABLE_WORKERS=1 for disposable workers only.');
@@ -23,12 +23,7 @@ async function main() {
   assertDisposable(url);
   const pool = new Pool({ connectionString: url, max: 5 });
   const infrastructure = { pool };
-  const provider = new SyntheticRazorpayAdapter({
-    create: async ({ providerOrderRef, amountMinor, currency }) => ({ providerOrderRef, providerPaymentRef: `payment:${providerOrderRef}`, state: 'PENDING', amountMinor, currency }),
-    payment: async (ref) => ({ state: 'CAPTURED', amountMinor: '0', currency: 'INR', providerPaymentRef: ref, providerOrderRef: ref.replace(/^payment:/, '') }),
-    refund: async ({ idempotencyKey, amountMinor }) => ({ state: 'PENDING', providerRefundRef: `refund:${idempotencyKey}`, amountMinor }),
-    refundStatus: async (ref) => ({ state: 'PENDING', providerRefundRef: ref, amountMinor: '0' }),
-  });
+  const provider = createRazorpayProviderFromEnvironment(process.env);
   const handlers = createCommerceWorkerHandlers(provider, { send: async ({ templateKey }) => ({ providerRef: `synthetic-notification:${templateKey}:${Date.now()}` }) });
   const worker = new DurableWorker(pool, handlers, { maxAttempts: 3, baseRetryDelayMs: 5, maxRetryDelayMs: 100, jitterMs: 0, random: () => 0 });
   const orchestrator = new CheckoutOrchestrationService(infrastructure);
