@@ -89,13 +89,15 @@ export class DelhiveryProviderAdapter {
 }
 
 export function createRazorpayProviderFromEnvironment(env: NodeJS.ProcessEnv = process.env): RazorpayProviderAdapter {
-  const mode = (env.RAZORPAY_MODE ?? 'mock') as ProviderRuntimeConfig['mode'];
+  const defaultMode = env.NODE_ENV === 'production' ? 'production' : env.NODE_ENV === 'staging' ? 'sandbox' : 'mock';
+  const mode = (env.RAZORPAY_MODE ?? defaultMode) as ProviderRuntimeConfig['mode'];
   if (!['mock', 'sandbox', 'production'].includes(mode)) throw new Error('Invalid RAZORPAY_MODE');
   return new RazorpayProviderAdapter({ mode, keyId: env.RAZORPAY_KEY_ID, keySecret: env.RAZORPAY_KEY_SECRET, webhookSecret: env.RAZORPAY_WEBHOOK_SECRET, baseUrl: env.RAZORPAY_BASE_URL });
 }
 
 export function createDelhiveryProviderFromEnvironment(env: NodeJS.ProcessEnv = process.env): DelhiveryProviderAdapter {
-  const mode = (env.DELHIVERY_MODE ?? 'mock') as 'mock' | 'sandbox' | 'production';
+  const defaultMode = env.NODE_ENV === 'production' ? 'production' : env.NODE_ENV === 'staging' ? 'sandbox' : 'mock';
+  const mode = (env.DELHIVERY_MODE ?? defaultMode) as 'mock' | 'sandbox' | 'production';
   if (!['mock', 'sandbox', 'production'].includes(mode)) throw new Error('Invalid DELHIVERY_MODE');
   return new DelhiveryProviderAdapter({ mode, apiToken: env.DELHIVERY_API_TOKEN, baseUrl: env.DELHIVERY_BASE_URL });
 }
