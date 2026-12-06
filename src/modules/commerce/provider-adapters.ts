@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import Redis from 'ioredis';
 import type { PaymentProviderAdapter, ProviderPayment, ProviderRefund } from './payment-provider.adapter';
 
 export type ProviderRuntimeConfig = Readonly<{
@@ -9,6 +10,8 @@ export type ProviderRuntimeConfig = Readonly<{
   baseUrl?: string;
 }>;
 
+type MockStateStore = Pick<Redis, 'get' | 'set'>;
+
 function jsonResponse(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object') throw new Error('Provider returned an invalid response');
   return value as Record<string, unknown>;
@@ -18,10 +21,19 @@ function jsonResponse(value: unknown): Record<string, unknown> {
 export class RazorpayProviderAdapter implements PaymentProviderAdapter {
   private readonly mockPayments = new Map<string, ProviderPayment>();
   private readonly mockRefunds = new Map<string, ProviderRefund>();
-  constructor(private readonly config: ProviderRuntimeConfig, private readonly request: typeof fetch = fetch) {
+  constructor(private readonly config: ProviderRuntimeConfig, private readonly request: typeof fetch = fetch, private readonly mockState?: MockStateStore) {
     if (config.mode !== 'mock' && (!config.keyId || !config.keySecret || !config.baseUrl)) {
       throw new Error('Razorpay credentials and base URL are required outside mock mode');
     }
+  }
+
+  private stateKey(kind: 'payment' | 'refund', ref: string) { return `renivet:disposable:razorpay:${kind}:${ref}`; }
+  private async saveMock(kind: 'payment' | 'refund', ref: string, value: ProviderPayment | ProviderRefund) {
+    if (this.mockState) await this.mockState.set(this.stateKey(kind, ref), JSON.stringify(value), 'EX', 86400);
+  }
+  private async loadMock<T extends ProviderPayment | ProviderRefund>(kind: 'payment' | 'refund', ref: string): Promise<T | undefined> {
+    const value = this.mockState ? await this.mockState.get(this.stateKey(kind, ref)) : null;
+    return value ? JSON.parse(value) as T : undefined;
   }
 
   private async http(path: string, init: RequestInit): Promise<Record<string, unknown>> {
@@ -38,6 +50,7 @@ export class RazorpayProviderAdapter implements PaymentProviderAdapter {
     if (this.config.mode === 'mock') {
       const payment = { providerOrderRef: input.providerOrderRef, providerPaymentRef: `mock_payment_${input.providerOrderRef}`, state: 'PENDING' as const, amountMinor: input.amountMinor, currency: input.currency };
       this.mockPayments.set(payment.providerPaymentRef, payment);
+      await this.saveMock('payment', payment.providerPaymentRef, payment);
       return payment;
     }
     const body = await this.http('/v1/orders', { method: 'POST', body: JSON.stringify({ amount: Number(input.amountMinor), currency: input.currency, receipt: input.providerOrderRef, notes: { renivetOrderRef: input.providerOrderRef } }) });
@@ -45,7 +58,7 @@ export class RazorpayProviderAdapter implements PaymentProviderAdapter {
   }
 
   async getPayment(providerPaymentRef: string): Promise<ProviderPayment> {
-    if (this.config.mode === 'mock') return this.mockPayments.get(providerPaymentRef) ?? { providerOrderRef: providerPaymentRef.replace(/^mock_payment_/, ''), providerPaymentRef, state: 'UNKNOWN', amountMinor: '', currency: '' };
+    if (this.config.mode === 'mock') return this.mockPayments.get(providerPaymentRef) ?? await this.loadMock<ProviderPayment>('payment', providerPaymentRef) ?? { providerOrderRef: providerPaymentRef.replace(/^mock_payment_/, ''), providerPaymentRef, state: 'UNKNOWN', amountMinor: '', currency: '' };
     const body = await this.http(`/v1/payments/${encodeURIComponent(providerPaymentRef)}`, { method: 'GET' });
     const status = String(body.status ?? '');
     return { providerOrderRef: String(body.order_id ?? ''), providerPaymentRef, state: status === 'captured' ? 'CAPTURED' : status === 'failed' ? 'FAILED' : status === 'authorized' ? 'PENDING' : 'UNKNOWN', amountMinor: String(body.amount ?? ''), currency: String(body.currency ?? '') };
@@ -55,6 +68,7 @@ export class RazorpayProviderAdapter implements PaymentProviderAdapter {
     if (this.config.mode === 'mock') {
       const refund = { providerRefundRef: `mock_refund_${input.idempotencyKey}`, state: 'PENDING' as const, amountMinor: input.amountMinor };
       this.mockRefunds.set(refund.providerRefundRef, refund);
+      await this.saveMock('refund', refund.providerRefundRef, refund);
       return refund;
     }
     const body = await this.http(`/v1/payments/${encodeURIComponent(input.providerCaptureRef)}/refund`, { method: 'POST', headers: { 'x-razorpay-idempotency-key': input.idempotencyKey }, body: JSON.stringify({ amount: Number(input.amountMinor) }) });
@@ -62,25 +76,27 @@ export class RazorpayProviderAdapter implements PaymentProviderAdapter {
   }
 
   async getRefund(providerRefundRef: string): Promise<ProviderRefund> {
-    if (this.config.mode === 'mock') return this.mockRefunds.get(providerRefundRef) ?? { providerRefundRef, state: 'UNKNOWN', amountMinor: '' };
+    if (this.config.mode === 'mock') return this.mockRefunds.get(providerRefundRef) ?? await this.loadMock<ProviderRefund>('refund', providerRefundRef) ?? { providerRefundRef, state: 'UNKNOWN', amountMinor: '' };
     const body = await this.http(`/v1/refunds/${encodeURIComponent(providerRefundRef)}`, { method: 'GET' });
     const status = String(body.status ?? '');
     return { providerRefundRef, state: status === 'processed' ? 'CONFIRMED' : status === 'failed' ? 'FAILED' : status === 'pending' ? 'PENDING' : 'UNKNOWN', amountMinor: String(body.amount ?? '') };
   }
 
-  markMockPaymentCaptured(providerPaymentRef: string): ProviderPayment {
-    const current = this.mockPayments.get(providerPaymentRef);
+  async markMockPaymentCaptured(providerPaymentRef: string): Promise<ProviderPayment> {
+    const current = this.mockPayments.get(providerPaymentRef) ?? await this.loadMock<ProviderPayment>('payment', providerPaymentRef);
     if (!current) throw new Error('Unknown mock payment');
     const updated = { ...current, state: 'CAPTURED' as const };
     this.mockPayments.set(providerPaymentRef, updated);
+    await this.saveMock('payment', providerPaymentRef, updated);
     return updated;
   }
 
-  markMockRefundConfirmed(providerRefundRef: string): ProviderRefund {
-    const current = this.mockRefunds.get(providerRefundRef);
+  async markMockRefundConfirmed(providerRefundRef: string): Promise<ProviderRefund> {
+    const current = this.mockRefunds.get(providerRefundRef) ?? await this.loadMock<ProviderRefund>('refund', providerRefundRef);
     if (!current) throw new Error('Unknown mock refund');
     const updated = { ...current, state: 'CONFIRMED' as const };
     this.mockRefunds.set(providerRefundRef, updated);
+    await this.saveMock('refund', providerRefundRef, updated);
     return updated;
   }
 
@@ -114,11 +130,13 @@ export class DelhiveryProviderAdapter {
   }
 }
 
-export function createRazorpayProviderFromEnvironment(env: NodeJS.ProcessEnv = process.env): RazorpayProviderAdapter {
+export function createRazorpayProviderFromEnvironment(env: NodeJS.ProcessEnv = process.env, mockState?: MockStateStore): RazorpayProviderAdapter {
   const defaultMode = env.NODE_ENV === 'production' ? 'production' : env.NODE_ENV === 'staging' ? 'sandbox' : 'mock';
   const mode = (env.RAZORPAY_MODE ?? defaultMode) as ProviderRuntimeConfig['mode'];
   if (!['mock', 'sandbox', 'production'].includes(mode)) throw new Error('Invalid RAZORPAY_MODE');
-  return new RazorpayProviderAdapter({ mode, keyId: env.RAZORPAY_KEY_ID, keySecret: env.RAZORPAY_KEY_SECRET, webhookSecret: env.RAZORPAY_WEBHOOK_SECRET ?? (mode === 'mock' ? 'mock-webhook-secret' : undefined), baseUrl: env.RAZORPAY_BASE_URL });
+  const state = mockState ?? (mode === 'mock' && env.REDIS_URL ? new Redis(env.REDIS_URL, { lazyConnect: true, maxRetriesPerRequest: 1 }) : undefined);
+  (state as Redis | undefined)?.on('error', () => undefined);
+  return new RazorpayProviderAdapter({ mode, keyId: env.RAZORPAY_KEY_ID, keySecret: env.RAZORPAY_KEY_SECRET, webhookSecret: env.RAZORPAY_WEBHOOK_SECRET ?? (mode === 'mock' ? 'mock-webhook-secret' : undefined), baseUrl: env.RAZORPAY_BASE_URL }, fetch, state);
 }
 
 export function createDelhiveryProviderFromEnvironment(env: NodeJS.ProcessEnv = process.env): DelhiveryProviderAdapter {

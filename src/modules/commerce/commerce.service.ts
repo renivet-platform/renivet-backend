@@ -15,7 +15,7 @@ export class CommerceService {
   private readonly paymentProvider: PaymentProviderAdapter;
   private readonly deliveryProvider: DelhiveryProviderAdapter;
   constructor(private readonly infrastructure: IdentityInfrastructure, @Optional() paymentProvider?: PaymentProviderAdapter, @Optional() deliveryProvider?: DelhiveryProviderAdapter) {
-    this.paymentProvider = paymentProvider ?? createRazorpayProviderFromEnvironment();
+    this.paymentProvider = paymentProvider ?? createRazorpayProviderFromEnvironment(process.env, infrastructure.redis ?? undefined);
     this.deliveryProvider = deliveryProvider ?? createDelhiveryProviderFromEnvironment();
   }
   private pool(): Pool { if (!this.infrastructure.pool) throw new Error('Commerce database is unavailable'); return this.infrastructure.pool; }
@@ -149,9 +149,18 @@ export class CommerceService {
     this.actor(actor); if(process.env.NODE_ENV === 'production' || process.env.RAZORPAY_MODE !== 'mock' || process.env.RENIVET_ALLOW_DISPOSABLE_SEED !== '1') throw new ForbiddenException('Mock capture is disposable-only');
     const row=(await this.pool().query(`SELECT pa.provider_payment_ref AS "providerPaymentRef",q.customer_id AS "customerId" FROM commerce.payment_attempts pa JOIN commerce.quotes q ON q.id=pa.quote_id WHERE pa.id=$1 AND q.customer_id=$2`,[id,actor.customerId])).rows[0];
     if(!row) throw new NotFoundException('Payment attempt not found');
-    const provider=this.paymentProvider as unknown as { markMockPaymentCaptured?: (ref:string)=>unknown };
+    const provider=this.paymentProvider as unknown as { markMockPaymentCaptured?: (ref:string)=>Promise<unknown> };
     if(typeof provider.markMockPaymentCaptured !== 'function') throw new ForbiddenException('Mock provider unavailable');
-    provider.markMockPaymentCaptured(row.providerPaymentRef); return {attemptId:id,state:'CAPTURE_READY'};
+    await provider.markMockPaymentCaptured(row.providerPaymentRef); return {attemptId:id,state:'CAPTURE_READY'};
+  }
+  async markMockRefundConfirmed(refundId:string, actor:Actor) {
+    this.actor(actor); if(process.env.NODE_ENV === 'production' || process.env.RAZORPAY_MODE !== 'mock' || process.env.RENIVET_ALLOW_DISPOSABLE_SEED !== '1') throw new ForbiddenException('Mock refund confirmation is disposable-only');
+    if(!UUID.test(refundId)) throw new UnprocessableEntityException('Invalid refund intent');
+    const row=(await this.pool().query(`SELECT provider_ref AS "providerRef",capture_id AS "captureId" FROM commerce.refund_intents WHERE id=$1`,[refundId])).rows[0];
+    if(!row?.providerRef) throw new ConflictException('Refund provider reference unavailable');
+    const provider=this.paymentProvider as unknown as { markMockRefundConfirmed?: (ref:string)=>Promise<unknown> };
+    if(typeof provider.markMockRefundConfirmed !== 'function') throw new ForbiddenException('Mock provider unavailable');
+    await provider.markMockRefundConfirmed(row.providerRef); return {refundId,state:'CONFIRMATION_READY'};
   }
   async razorpayWebhook(payload:Record<string,unknown>, signature:string|undefined, providerEventId:string|undefined, rawBody?:string) {
     if(!signature||!providerEventId||providerEventId.length>160||!this.paymentProvider.verifyWebhook?.(rawBody ?? JSON.stringify(payload), signature)) throw new ForbiddenException('Webhook authentication failed');
