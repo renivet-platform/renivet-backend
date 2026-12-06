@@ -1,7 +1,9 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
-import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException, Optional, UnprocessableEntityException } from '@nestjs/common';
+import { createHash, randomUUID } from 'node:crypto';
 import { Pool, PoolClient } from 'pg';
 import { IdentityInfrastructure } from '../identity/identity-infrastructure';
+import type { PaymentProviderAdapter } from './payment-provider.adapter';
+import { createDelhiveryProviderFromEnvironment, createRazorpayProviderFromEnvironment, DelhiveryProviderAdapter } from './provider-adapters';
 
 type Address = { name?: string; line1?: string; line2?: string; city?: string; state?: string; pin?: string; phone?: string; isDefault?: boolean };
 type Actor = { customerId: string; requestId: string; idempotencyKey: string };
@@ -10,7 +12,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 
 @Injectable()
 export class CommerceService {
-  constructor(private readonly infrastructure: IdentityInfrastructure) {}
+  private readonly paymentProvider: PaymentProviderAdapter;
+  private readonly deliveryProvider: DelhiveryProviderAdapter;
+  constructor(private readonly infrastructure: IdentityInfrastructure, @Optional() paymentProvider?: PaymentProviderAdapter, @Optional() deliveryProvider?: DelhiveryProviderAdapter) {
+    this.paymentProvider = paymentProvider ?? createRazorpayProviderFromEnvironment();
+    this.deliveryProvider = deliveryProvider ?? createDelhiveryProviderFromEnvironment();
+  }
   private pool(): Pool { if (!this.infrastructure.pool) throw new Error('Commerce database is unavailable'); return this.infrastructure.pool; }
   private async tx<T>(work: (client: PoolClient) => Promise<T>): Promise<T> { const client=await this.pool().connect(); try { await client.query('BEGIN'); const result=await work(client); await client.query('COMMIT'); return result; } catch(error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); } }
   private digest(value: unknown) { return createHash('sha256').update(JSON.stringify(value)).digest('hex'); }
@@ -38,7 +45,9 @@ export class CommerceService {
   private async serviceability(c: PoolClient, pin: string, locationId: string, brandId: string) {
     const row=(await c.query(`SELECT carrier,synthetic FROM commerce.carrier_serviceability WHERE active=true AND brand_id=$1 AND location_id=$2 AND $3 LIKE pin_prefix || '%' ORDER BY length(pin_prefix) DESC LIMIT 1`,[brandId,locationId,pin])).rows[0];
     if(!row) throw new ConflictException('SERVICEABILITY_UNAVAILABLE');
-    return { carrier: row.carrier as string, synthetic: Boolean(row.synthetic), locationId };
+    const provider = await this.deliveryProvider.checkServiceability(pin);
+    if(!provider.serviceable) throw new ConflictException('SERVICEABILITY_UNAVAILABLE');
+    return { carrier: provider.carrier || row.carrier as string, synthetic: Boolean(row.synthetic) && provider.carrier === 'synthetic-delhivery', locationId, codEligible: provider.codEligible };
   }
   private async quoteLines(c: PoolClient, actor: Actor, source: string, buyNowIntentId?: string) {
     if(source==='BUY_NOW') {
@@ -76,11 +85,13 @@ export class CommerceService {
       const ruleSnapshot={taxRuleId:taxRule.id,shippingRuleId:shippingRule.id,discountRuleId:discountRule?.id??null,couponId:coupon?.id??null,taxMinor:tax.toString(),shippingMinor:shipping.toString(),discountMinor:discount.toString()};
       const carrierSnapshot={services:service,provider:'DELHIVERY',synthetic:service.every(s=>s.synthetic)};
       const prepaidEligible=carrierSnapshot.synthetic && service.length>0;
+      const codEligible=service.length>0 && service.every(s=>s.codEligible);
+      if(paymentMethod==='COD'&&!codEligible) throw new ConflictException('COD_SERVICEABILITY_UNAVAILABLE');
       if(paymentMethod==='PREPAID'&&!prepaidEligible) throw new ConflictException('PREPAID_SERVICEABILITY_UNAVAILABLE');
       const quote=(await c.query(`INSERT INTO commerce.quotes(customer_id,address_id,method,currency,amount_minor,expires_at,address_snapshot,rule_snapshot,carrier_snapshot,quote_hash) VALUES($1,$2,$3,'INR',$4,now()+interval '15 minutes',$5,$6,$7,$8) RETURNING id,amount_minor AS "amountMinor",currency,expires_at AS "expiresAt"`,[actor.customerId,address.id,paymentMethod,amount,JSON.stringify(address),JSON.stringify(ruleSnapshot),JSON.stringify(carrierSnapshot),this.digest({payload,subtotal:subtotal.toString(),tax:tax.toString(),shipping:shipping.toString(),discount:discount.toString()})])).rows[0];
       const responseLines=[] as Array<Record<string,unknown>>;
       for(const [index,line] of lines.entries()){const lineTotal=BigInt(line.unitMinor)*BigInt(line.quantity); const lineTax=this.roundRate(lineTotal,BigInt(Number(taxRule.config.rateBps??0))); const lineDiscount=lines.length===1?discount:0n; const lineShipping=lines.length===1?shipping:0n; const total=lineTotal+lineTax+lineShipping-lineDiscount; await c.query(`INSERT INTO commerce.quote_lines(quote_id,brand_id,variant_id,location_id,price_id,publication_version,price_row_version,quantity,unit_minor,tax_minor,shipping_minor,discount_minor,total_minor,snapshot) VALUES($1,$2,$3,$4,$5,$6,1,$7,$8,$9,$10,$11,$12,$13)`,[quote.id,line.brand_id,line.variant_id,line.locationId,line.priceId,line.publication_version,line.quantity,line.unitMinor,lineTax,lineShipping,lineDiscount,total,JSON.stringify({source:payload.source,index})]); responseLines.push({brandId:line.brand_id,variantId:line.variant_id,locationId:line.locationId,quantity:line.quantity,unitMinor:Number(line.unitMinor),taxMinor:Number(lineTax),shippingMinor:Number(lineShipping),discountMinor:Number(lineDiscount),totalMinor:Number(total)}); }
-      const response={quoteId:quote.id,source:payload.source,paymentMethod,amountMinor:Number(quote.amountMinor),subtotalMinor:Number(subtotal),discountMinor:Number(discount),taxMinor:Number(tax),shippingMinor:Number(shipping),totalMinor:Number(amount),currency:quote.currency,expiresAt:quote.expiresAt,lines:responseLines,paymentEligibility:{COD:true,PREPAID:prepaidEligible},syntheticServiceability:carrierSnapshot.synthetic}; await c.query(`INSERT INTO commerce.customer_command_receipts(customer_id,scope_key,idempotency_key,request_sha256,response) VALUES($1,'quote.create.v2',$2,$3,$4)`,[actor.customerId,actor.idempotencyKey,this.digest(payload),JSON.stringify(response)]); return response;
+      const response={quoteId:quote.id,source:payload.source,paymentMethod,amountMinor:Number(quote.amountMinor),subtotalMinor:Number(subtotal),discountMinor:Number(discount),taxMinor:Number(tax),shippingMinor:Number(shipping),totalMinor:Number(amount),currency:quote.currency,expiresAt:quote.expiresAt,lines:responseLines,paymentEligibility:{COD:codEligible,PREPAID:prepaidEligible},syntheticServiceability:carrierSnapshot.synthetic}; await c.query(`INSERT INTO commerce.customer_command_receipts(customer_id,scope_key,idempotency_key,request_sha256,response) VALUES($1,'quote.create.v2',$2,$3,$4)`,[actor.customerId,actor.idempotencyKey,this.digest(payload),JSON.stringify(response)]); return response;
     });
   }
   async getCommercialQuote(quoteId:string,actor:Actor) {
@@ -90,7 +101,10 @@ export class CommerceService {
     const lines=(await this.pool().query(`SELECT brand_id AS "brandId",variant_id AS "variantId",location_id AS "locationId",quantity,unit_minor AS "unitMinor",tax_minor AS "taxMinor",shipping_minor AS "shippingMinor",discount_minor AS "discountMinor",total_minor AS "totalMinor" FROM commerce.quote_lines WHERE quote_id=$1 ORDER BY id`,[quoteId])).rows;
     const rules=(q.ruleSnapshot??{}) as Record<string,unknown>; const carrier=(q.carrierSnapshot??{}) as Record<string,unknown>;
     const subtotal=lines.reduce((n:{value:number},l:{unitMinor:string;quantity:number})=>{n.value+=Number(l.unitMinor)*Number(l.quantity);return n;},{value:0}).value;
-    return {quoteId:q.quoteId,paymentMethod:q.paymentMethod,currency:q.currency,expiresAt:q.expiresAt,subtotalMinor:subtotal,discountMinor:Number(rules.discountMinor??0),taxMinor:Number(rules.taxMinor??0),shippingMinor:Number(rules.shippingMinor??0),totalMinor:Number(q.totalMinor),lines,paymentEligibility:{COD:true,PREPAID:Boolean((carrier as {synthetic?:boolean}).synthetic)},syntheticServiceability:Boolean((carrier as {synthetic?:boolean}).synthetic)};
+    const services=Array.isArray((carrier as {services?:unknown}).services)?(carrier as {services:Array<{codEligible?:boolean;synthetic?:boolean}>}).services:[];
+    const codEligible=services.length>0&&services.every(item=>item.codEligible===true);
+    const prepaidEligible=services.length>0&&services.every(item=>item.synthetic===true);
+    return {quoteId:q.quoteId,paymentMethod:q.paymentMethod,currency:q.currency,expiresAt:q.expiresAt,subtotalMinor:subtotal,discountMinor:Number(rules.discountMinor??0),taxMinor:Number(rules.taxMinor??0),shippingMinor:Number(rules.shippingMinor??0),totalMinor:Number(q.totalMinor),lines,paymentEligibility:{COD:codEligible,PREPAID:prepaidEligible},syntheticServiceability:Boolean((carrier as {synthetic?:boolean}).synthetic)};
   }
   async placeCodOrder(quoteId:string, actor:Actor) {
     this.actor(actor); if(!UUID.test(quoteId)) throw new UnprocessableEntityException('Invalid quote');
@@ -100,32 +114,43 @@ export class CommerceService {
     this.actor(actor); if(!UUID.test(quoteId)) throw new UnprocessableEntityException('Invalid quote');
     const provider=input.provider??'RAZORPAY'; const merchantScope=input.merchantScope??'synthetic';
     if(!/^[A-Z][A-Z0-9_-]{1,31}$/.test(provider)||!/^[A-Za-z0-9._:-]{1,96}$/.test(merchantScope)) throw new UnprocessableEntityException('Invalid provider scope');
-    return this.tx(async c=>{
+    const attempt = await this.tx(async c=>{
       const payload={quoteId,provider,merchantScope}; const digest=this.digest(payload);
       const prior=(await c.query(`SELECT response,request_sha256 FROM commerce.customer_command_receipts WHERE customer_id=$1 AND scope_key='payment-attempt.create' AND idempotency_key=$2`,[actor.customerId,actor.idempotencyKey])).rows[0];
       if(prior){if(prior.request_sha256!==digest)throw new ConflictException('Idempotency payload conflict');return prior.response;}
       const quote=(await c.query(`SELECT id,method,currency,amount_minor AS "amountMinor",expires_at AS "expiresAt" FROM commerce.quotes WHERE id=$1 AND customer_id=$2 FOR SHARE`,[quoteId,actor.customerId])).rows[0];
       if(!quote||quote.expiresAt<=new Date()) throw new ConflictException('QUOTE_NOT_ELIGIBLE');
       if(quote.method!=='PREPAID') throw new ConflictException('PAYMENT_NOT_REQUIRED_FOR_COD');
-      const providerOrderRef=`synthetic_order_${randomUUID()}`;
+       const providerOrderRef=`renivet_order_${randomUUID()}`;
       const attempt=(await c.query(`INSERT INTO commerce.payment_attempts(quote_id,provider,merchant_scope,provider_order_ref,request_hash,amount_minor,currency,state) VALUES($1,$2,$3,$4,$5,$6,$7,'CREATED') RETURNING id,quote_id AS "quoteId",provider,provider_order_ref AS "providerOrderRef",amount_minor AS "amountMinor",currency,state,created_at AS "createdAt"`,[quoteId,provider,merchantScope,providerOrderRef,digest,quote.amountMinor,quote.currency])).rows[0];
       await c.query(`INSERT INTO commerce.payment_attempt_status_history(payment_attempt_id,to_state) VALUES($1,'CREATED')`,[attempt.id]);
       await c.query(`INSERT INTO commerce.customer_command_receipts(customer_id,scope_key,idempotency_key,request_sha256,response) VALUES($1,'payment-attempt.create',$2,$3,$4)`,[actor.customerId,actor.idempotencyKey,digest,JSON.stringify(attempt)]);
-      return attempt;
+       return attempt;
     });
+    try {
+      const providerPayment = await this.paymentProvider.createPaymentOrder({ providerOrderRef: attempt.providerOrderRef, amountMinor: String(attempt.amountMinor), currency: attempt.currency });
+      return this.tx(async c => {
+        const updated = (await c.query(`UPDATE commerce.payment_attempts SET provider_payment_ref=$2,state='PROVIDER_PENDING',updated_at=now() WHERE id=$1 RETURNING id,quote_id AS "quoteId",provider,provider_order_ref AS "providerOrderRef",provider_payment_ref AS "providerPaymentRef",amount_minor AS "amountMinor",currency,state,created_at AS "createdAt",updated_at AS "updatedAt"`, [attempt.id, providerPayment.providerPaymentRef])).rows[0];
+        await c.query(`UPDATE commerce.customer_command_receipts SET response=$1 WHERE customer_id=$2 AND scope_key='payment-attempt.create' AND idempotency_key=$3`, [JSON.stringify(updated), actor.customerId, actor.idempotencyKey]);
+        return updated;
+      });
+    } catch {
+      const unknown={ ...attempt, state: 'UNKNOWN' as const };
+      await this.tx(async c => { await c.query(`UPDATE commerce.payment_attempts SET state='UNKNOWN',updated_at=now() WHERE id=$1 AND state='CREATED'`, [attempt.id]); await c.query(`UPDATE commerce.customer_command_receipts SET response=$1 WHERE customer_id=$2 AND scope_key='payment-attempt.create' AND idempotency_key=$3`,[JSON.stringify(unknown),actor.customerId,actor.idempotencyKey]); });
+      return unknown;
+    }
   }
   async getPaymentAttempt(id:string, actor:Actor) {
     this.actor(actor); if(!UUID.test(id)) throw new UnprocessableEntityException('Invalid payment attempt');
-    const row=(await this.pool().query(`SELECT pa.id,pa.quote_id AS "quoteId",pa.provider,pa.provider_order_ref AS "providerOrderRef",pa.amount_minor AS "amountMinor",pa.currency,pa.state,pa.created_at AS "createdAt",pa.updated_at AS "updatedAt" FROM commerce.payment_attempts pa JOIN commerce.quotes q ON q.id=pa.quote_id WHERE pa.id=$1 AND q.customer_id=$2`,[id,actor.customerId])).rows[0];
+    const row=(await this.pool().query(`SELECT pa.id,pa.quote_id AS "quoteId",pa.provider,pa.provider_order_ref AS "providerOrderRef",pa.provider_payment_ref AS "providerPaymentRef",pa.amount_minor AS "amountMinor",pa.currency,pa.state,pa.created_at AS "createdAt",pa.updated_at AS "updatedAt" FROM commerce.payment_attempts pa JOIN commerce.quotes q ON q.id=pa.quote_id WHERE pa.id=$1 AND q.customer_id=$2`,[id,actor.customerId])).rows[0];
     if(!row) throw new NotFoundException('Payment attempt not found'); return row;
   }
-  async razorpayWebhook(payload:Record<string,unknown>, signature:string|undefined, providerEventId:string|undefined) {
-    const secret=process.env.RENIVET_SYNTHETIC_RAZORPAY_SECRET;
-    if(!secret||!signature||!providerEventId||providerEventId.length>160) throw new ForbiddenException('Webhook authentication failed');
-    const raw=JSON.stringify(payload); const expected=createHmac('sha256',secret).update(raw).digest('hex');
-    const a=Buffer.from(expected,'utf8'); const b=Buffer.from(signature,'utf8'); if(a.length!==b.length||!timingSafeEqual(a,b)) throw new ForbiddenException('Webhook authentication failed');
-    const attemptId=typeof payload.paymentAttemptId==='string'?payload.paymentAttemptId:''; const orderRef=typeof payload.providerOrderRef==='string'?payload.providerOrderRef:''; const captureRef=typeof payload.providerCaptureRef==='string'?payload.providerCaptureRef:'';
-    if(!UUID.test(attemptId)||!orderRef||!captureRef||payload.event!=='payment.captured') throw new UnprocessableEntityException('Invalid payment webhook');
+  async razorpayWebhook(payload:Record<string,unknown>, signature:string|undefined, providerEventId:string|undefined, rawBody?:string) {
+    if(!signature||!providerEventId||providerEventId.length>160||!this.paymentProvider.verifyWebhook?.(rawBody ?? JSON.stringify(payload), signature)) throw new ForbiddenException('Webhook authentication failed');
+    const attemptId=typeof payload.paymentAttemptId==='string'?payload.paymentAttemptId:''; const orderRef=typeof payload.providerOrderRef==='string'?payload.providerOrderRef:''; const captureRef=typeof payload.providerCaptureRef==='string'?payload.providerCaptureRef:''; const paymentRef=typeof payload.providerPaymentRef==='string'?payload.providerPaymentRef:'';
+    if(!UUID.test(attemptId)||!orderRef||!captureRef||!paymentRef||payload.event!=='payment.captured') throw new UnprocessableEntityException('Invalid payment webhook');
+    const readback = await this.paymentProvider.getPayment(paymentRef);
+    if(readback.state!=='CAPTURED' || readback.providerOrderRef!==orderRef || readback.amountMinor!==String(payload.amountMinor) || readback.currency!==String(payload.currency)) throw new ConflictException('PAYMENT_READBACK_NOT_VERIFIED');
     return this.tx(async c=>{
       const hash=this.digest(payload);
       const inbox=(await c.query(`INSERT INTO platform.webhook_inbox(provider,provider_event_id,signature_verified,payload_hash,state,processed_at) VALUES('RAZORPAY',$1,true,$2,'processed',now()) ON CONFLICT(provider,provider_event_id) DO UPDATE SET updated_at=now() RETURNING id`,[providerEventId,hash])).rows[0];
@@ -160,7 +185,7 @@ export class CommerceService {
       const capture=(await c.query(`SELECT c.id,c.provider,c.merchant_scope,c.provider_capture_ref,c.amount_minor AS "amountMinor",c.currency FROM commerce.captures c WHERE c.id=$1 FOR SHARE`,[captureId])).rows[0];
       if(!capture) throw new NotFoundException('Capture not found');
       const row=(await c.query(`INSERT INTO commerce.refund_intents(capture_id,provider,merchant_scope,amount_minor,currency,reason,state) VALUES($1,$2,$3,$4,$5,$6,'INTENT') ON CONFLICT(capture_id,reason) WHERE reason IN ('PAID_STOCK_UNAVAILABLE','PAYMENT_SURPLUS') DO UPDATE SET amount_minor=EXCLUDED.amount_minor RETURNING id,capture_id AS "captureId",amount_minor AS "amountMinor",currency,reason,state`,[captureId,capture.provider,capture.merchant_scope,amountMinor,capture.currency,reason])).rows[0];
-      await c.query(`INSERT INTO platform.outbox_events(aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key) VALUES('commerce.capture',$1,'payment.refund.requested',1,$2,$3) ON CONFLICT (aggregate_type,aggregate_id,event_key) DO NOTHING`,[captureId,JSON.stringify({captureId,amountMinor,reason}),`refund-requested:${captureId}:${reason}`]);
+      await c.query(`INSERT INTO platform.outbox_events(aggregate_type,aggregate_id,event_type,event_version,event_payload,event_key) VALUES('commerce.capture',$1,'payment.refund.requested',1,$2,$3) ON CONFLICT (aggregate_type,aggregate_id,event_key) DO NOTHING`,[captureId,JSON.stringify({refundId:row.id,captureId,amountMinor,reason}),`refund-requested:${captureId}:${reason}`]);
       return row;
     });
   }

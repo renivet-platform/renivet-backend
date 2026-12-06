@@ -8,6 +8,7 @@ export interface PaymentProviderAdapter {
   getPayment(providerPaymentRef: string): Promise<ProviderPayment>;
   submitRefund(input: { providerCaptureRef: string; amountMinor: string; idempotencyKey: string }): Promise<ProviderRefund>;
   getRefund(providerRefundRef: string): Promise<ProviderRefund>;
+  verifyWebhook?(rawBody: string, signature: string): boolean;
 }
 
 /** Adapter boundary used by workers; provider responses are never treated as authoritative without a read-back. */

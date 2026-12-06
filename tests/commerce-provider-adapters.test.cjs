@@ -8,7 +8,10 @@ test('mock Razorpay exercises the same payment and refund contract deterministic
   assert.equal(order.state, 'PENDING');
   assert.equal(order.amountMinor, '1250');
   const refund = await adapter.submitRefund({ providerCaptureRef: 'capture-1', amountMinor: '1250', idempotencyKey: 'refund-1' });
-  assert.equal(refund.state, 'CONFIRMED');
+  assert.equal(refund.state, 'PENDING');
+  assert.equal((await adapter.getRefund(refund.providerRefundRef)).amountMinor, '1250');
+  adapter.markMockRefundConfirmed(refund.providerRefundRef);
+  assert.equal((await adapter.getRefund(refund.providerRefundRef)).state, 'CONFIRMED');
   assert.equal(refund.providerRefundRef, 'mock_refund_refund-1');
 });
 

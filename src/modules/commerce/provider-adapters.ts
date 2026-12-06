@@ -16,6 +16,8 @@ function jsonResponse(value: unknown): Record<string, unknown> {
 
 /** One adapter for mock, sandbox and production. Business code never branches on provider mode. */
 export class RazorpayProviderAdapter implements PaymentProviderAdapter {
+  private readonly mockPayments = new Map<string, ProviderPayment>();
+  private readonly mockRefunds = new Map<string, ProviderRefund>();
   constructor(private readonly config: ProviderRuntimeConfig, private readonly request: typeof fetch = fetch) {
     if (config.mode !== 'mock' && (!config.keyId || !config.keySecret || !config.baseUrl)) {
       throw new Error('Razorpay credentials and base URL are required outside mock mode');
@@ -33,29 +35,53 @@ export class RazorpayProviderAdapter implements PaymentProviderAdapter {
   }
 
   async createPaymentOrder(input: { providerOrderRef: string; amountMinor: string; currency: string }): Promise<ProviderPayment> {
-    if (this.config.mode === 'mock') return { providerOrderRef: input.providerOrderRef, providerPaymentRef: `mock_payment_${input.providerOrderRef}`, state: 'PENDING', amountMinor: input.amountMinor, currency: input.currency };
+    if (this.config.mode === 'mock') {
+      const payment = { providerOrderRef: input.providerOrderRef, providerPaymentRef: `mock_payment_${input.providerOrderRef}`, state: 'PENDING' as const, amountMinor: input.amountMinor, currency: input.currency };
+      this.mockPayments.set(payment.providerPaymentRef, payment);
+      return payment;
+    }
     const body = await this.http('/v1/orders', { method: 'POST', body: JSON.stringify({ amount: Number(input.amountMinor), currency: input.currency, receipt: input.providerOrderRef, notes: { renivetOrderRef: input.providerOrderRef } }) });
     return { providerOrderRef: String(body.id), providerPaymentRef: '', state: 'PENDING', amountMinor: String(body.amount), currency: String(body.currency) };
   }
 
   async getPayment(providerPaymentRef: string): Promise<ProviderPayment> {
-    if (this.config.mode === 'mock') return { providerOrderRef: providerPaymentRef.replace(/^mock_payment_/, ''), providerPaymentRef, state: 'CAPTURED', amountMinor: '0', currency: 'INR' };
+    if (this.config.mode === 'mock') return this.mockPayments.get(providerPaymentRef) ?? { providerOrderRef: providerPaymentRef.replace(/^mock_payment_/, ''), providerPaymentRef, state: 'UNKNOWN', amountMinor: '', currency: '' };
     const body = await this.http(`/v1/payments/${encodeURIComponent(providerPaymentRef)}`, { method: 'GET' });
     const status = String(body.status ?? '');
     return { providerOrderRef: String(body.order_id ?? ''), providerPaymentRef, state: status === 'captured' ? 'CAPTURED' : status === 'failed' ? 'FAILED' : status === 'authorized' ? 'PENDING' : 'UNKNOWN', amountMinor: String(body.amount ?? ''), currency: String(body.currency ?? '') };
   }
 
   async submitRefund(input: { providerCaptureRef: string; amountMinor: string; idempotencyKey: string }): Promise<ProviderRefund> {
-    if (this.config.mode === 'mock') return { providerRefundRef: `mock_refund_${input.idempotencyKey}`, state: 'CONFIRMED', amountMinor: input.amountMinor };
+    if (this.config.mode === 'mock') {
+      const refund = { providerRefundRef: `mock_refund_${input.idempotencyKey}`, state: 'PENDING' as const, amountMinor: input.amountMinor };
+      this.mockRefunds.set(refund.providerRefundRef, refund);
+      return refund;
+    }
     const body = await this.http(`/v1/payments/${encodeURIComponent(input.providerCaptureRef)}/refund`, { method: 'POST', headers: { 'x-razorpay-idempotency-key': input.idempotencyKey }, body: JSON.stringify({ amount: Number(input.amountMinor) }) });
     return { providerRefundRef: String(body.id), state: String(body.status) === 'processed' ? 'CONFIRMED' : String(body.status) === 'failed' ? 'FAILED' : 'PENDING', amountMinor: String(body.amount ?? input.amountMinor) };
   }
 
   async getRefund(providerRefundRef: string): Promise<ProviderRefund> {
-    if (this.config.mode === 'mock') return { providerRefundRef, state: 'CONFIRMED', amountMinor: '0' };
+    if (this.config.mode === 'mock') return this.mockRefunds.get(providerRefundRef) ?? { providerRefundRef, state: 'UNKNOWN', amountMinor: '' };
     const body = await this.http(`/v1/refunds/${encodeURIComponent(providerRefundRef)}`, { method: 'GET' });
     const status = String(body.status ?? '');
     return { providerRefundRef, state: status === 'processed' ? 'CONFIRMED' : status === 'failed' ? 'FAILED' : status === 'pending' ? 'PENDING' : 'UNKNOWN', amountMinor: String(body.amount ?? '') };
+  }
+
+  markMockPaymentCaptured(providerPaymentRef: string): ProviderPayment {
+    const current = this.mockPayments.get(providerPaymentRef);
+    if (!current) throw new Error('Unknown mock payment');
+    const updated = { ...current, state: 'CAPTURED' as const };
+    this.mockPayments.set(providerPaymentRef, updated);
+    return updated;
+  }
+
+  markMockRefundConfirmed(providerRefundRef: string): ProviderRefund {
+    const current = this.mockRefunds.get(providerRefundRef);
+    if (!current) throw new Error('Unknown mock refund');
+    const updated = { ...current, state: 'CONFIRMED' as const };
+    this.mockRefunds.set(providerRefundRef, updated);
+    return updated;
   }
 
   verifyWebhook(rawBody: string, signature: string): boolean {
@@ -92,7 +118,7 @@ export function createRazorpayProviderFromEnvironment(env: NodeJS.ProcessEnv = p
   const defaultMode = env.NODE_ENV === 'production' ? 'production' : env.NODE_ENV === 'staging' ? 'sandbox' : 'mock';
   const mode = (env.RAZORPAY_MODE ?? defaultMode) as ProviderRuntimeConfig['mode'];
   if (!['mock', 'sandbox', 'production'].includes(mode)) throw new Error('Invalid RAZORPAY_MODE');
-  return new RazorpayProviderAdapter({ mode, keyId: env.RAZORPAY_KEY_ID, keySecret: env.RAZORPAY_KEY_SECRET, webhookSecret: env.RAZORPAY_WEBHOOK_SECRET, baseUrl: env.RAZORPAY_BASE_URL });
+  return new RazorpayProviderAdapter({ mode, keyId: env.RAZORPAY_KEY_ID, keySecret: env.RAZORPAY_KEY_SECRET, webhookSecret: env.RAZORPAY_WEBHOOK_SECRET ?? (mode === 'mock' ? 'mock-webhook-secret' : undefined), baseUrl: env.RAZORPAY_BASE_URL });
 }
 
 export function createDelhiveryProviderFromEnvironment(env: NodeJS.ProcessEnv = process.env): DelhiveryProviderAdapter {

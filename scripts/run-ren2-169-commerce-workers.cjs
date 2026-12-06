@@ -13,6 +13,7 @@ const { createRazorpayProviderFromEnvironment } = require('../dist/modules/comme
 
 function assertDisposable(url) {
   if (process.env.NODE_ENV === 'production' || process.env.RENIVET_ALLOW_DISPOSABLE_WORKERS !== '1') throw new Error('Set RENIVET_ALLOW_DISPOSABLE_WORKERS=1 for disposable workers only.');
+  if (process.env.COMMERCE_WORKER_ENABLED !== 'true') throw new Error('Set COMMERCE_WORKER_ENABLED=true for this explicit disposable worker process only.');
   const parsed = new URL(url);
   if (!['127.0.0.1', 'localhost'].includes(parsed.hostname) || parsed.pathname !== '/renivet_ren2_117_parity' || parsed.username !== 'renivet_ci') throw new Error('Refusing non-disposable database.');
 }
@@ -24,7 +25,7 @@ async function main() {
   const pool = new Pool({ connectionString: url, max: 5 });
   const infrastructure = { pool };
   const provider = createRazorpayProviderFromEnvironment(process.env);
-  const handlers = createCommerceWorkerHandlers(provider, { send: async ({ templateKey }) => ({ providerRef: `synthetic-notification:${templateKey}:${Date.now()}` }) });
+  const handlers = createCommerceWorkerHandlers(provider, { send: async ({ templateKey }) => ({ providerRef: `synthetic-notification:${templateKey}:${Date.now()}` }) }, infrastructure);
   const worker = new DurableWorker(pool, handlers, { maxAttempts: 3, baseRetryDelayMs: 5, maxRetryDelayMs: 100, jitterMs: 0, random: () => 0 });
   const orchestrator = new CheckoutOrchestrationService(infrastructure);
   const admissions = (await pool.query(`SELECT a.id,a.command_hash FROM commerce.admission_requests a WHERE a.state='ACCEPTED' ORDER BY a.acceptance_sequence FOR UPDATE`)).rows;
