@@ -46,7 +46,7 @@ export class OrderCancellationEventHandler implements EventHandler {
           `INSERT INTO commerce.refund_intents(capture_id,provider,merchant_scope,amount_minor,currency,reason,state)
              SELECT c.id,c.provider,c.merchant_scope,po.amount_minor,po.currency,'ORDER_CANCELLED','INTENT'
                FROM commerce.parent_orders po
-               JOIN commerce.admissions a ON a.id=po.admission_id
+               JOIN commerce.admission_requests a ON a.id=po.admission_id
                JOIN commerce.captures c ON c.id=a.capture_id
               WHERE po.id=$1 AND NOT EXISTS (
                 SELECT 1 FROM commerce.refund_intents ri WHERE ri.capture_id=c.id AND ri.reason='ORDER_CANCELLED'
