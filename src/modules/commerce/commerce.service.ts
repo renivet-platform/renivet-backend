@@ -145,6 +145,14 @@ export class CommerceService {
     const row=(await this.pool().query(`SELECT pa.id,pa.quote_id AS "quoteId",pa.provider,pa.provider_order_ref AS "providerOrderRef",pa.provider_payment_ref AS "providerPaymentRef",pa.amount_minor AS "amountMinor",pa.currency,pa.state,pa.created_at AS "createdAt",pa.updated_at AS "updatedAt" FROM commerce.payment_attempts pa JOIN commerce.quotes q ON q.id=pa.quote_id WHERE pa.id=$1 AND q.customer_id=$2`,[id,actor.customerId])).rows[0];
     if(!row) throw new NotFoundException('Payment attempt not found'); return row;
   }
+  async markMockPaymentCaptured(id:string, actor:Actor) {
+    this.actor(actor); if(process.env.NODE_ENV === 'production' || process.env.RAZORPAY_MODE !== 'mock' || process.env.RENIVET_ALLOW_DISPOSABLE_SEED !== '1') throw new ForbiddenException('Mock capture is disposable-only');
+    const row=(await this.pool().query(`SELECT pa.provider_payment_ref AS "providerPaymentRef",q.customer_id AS "customerId" FROM commerce.payment_attempts pa JOIN commerce.quotes q ON q.id=pa.quote_id WHERE pa.id=$1 AND q.customer_id=$2`,[id,actor.customerId])).rows[0];
+    if(!row) throw new NotFoundException('Payment attempt not found');
+    const provider=this.paymentProvider as unknown as { markMockPaymentCaptured?: (ref:string)=>unknown };
+    if(typeof provider.markMockPaymentCaptured !== 'function') throw new ForbiddenException('Mock provider unavailable');
+    provider.markMockPaymentCaptured(row.providerPaymentRef); return {attemptId:id,state:'CAPTURE_READY'};
+  }
   async razorpayWebhook(payload:Record<string,unknown>, signature:string|undefined, providerEventId:string|undefined, rawBody?:string) {
     if(!signature||!providerEventId||providerEventId.length>160||!this.paymentProvider.verifyWebhook?.(rawBody ?? JSON.stringify(payload), signature)) throw new ForbiddenException('Webhook authentication failed');
     const attemptId=typeof payload.paymentAttemptId==='string'?payload.paymentAttemptId:''; const orderRef=typeof payload.providerOrderRef==='string'?payload.providerOrderRef:''; const captureRef=typeof payload.providerCaptureRef==='string'?payload.providerCaptureRef:''; const paymentRef=typeof payload.providerPaymentRef==='string'?payload.providerPaymentRef:'';
