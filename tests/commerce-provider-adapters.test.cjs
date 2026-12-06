@@ -40,3 +40,4 @@ test('non-mock adapters fail closed without credentials', () => {
   assert.throws(() => createDelhiveryProviderFromEnvironment({ NODE_ENV: 'staging' }), /credentials/);
 });
 
+

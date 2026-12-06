@@ -23,3 +23,4 @@ export class SyntheticRazorpayAdapter implements PaymentProviderAdapter {
 export function providerRequestHash(input: unknown): string {
   return createHash('sha256').update(JSON.stringify(input)).digest('hex');
 }
+
