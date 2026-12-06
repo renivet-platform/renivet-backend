@@ -74,12 +74,40 @@ function optionalBoolean(input: Record<string, unknown>, name: string): boolean 
   return error(name, 'must be true or false');
 }
 
+type ProviderMode = 'mock' | 'sandbox' | 'production';
+
+function providerMode(input: Record<string, unknown>, name: string, envName: string): ProviderMode {
+  const value = optionalConfigString(input, name) ?? (envName === 'production' ? 'production' : envName === 'staging' ? 'sandbox' : 'mock');
+  if (value !== 'mock' && value !== 'sandbox' && value !== 'production') {
+    error(name, 'must be mock, sandbox, or production');
+  }
+  return value;
+}
+
 export function validateEnvironment(input: Record<string, unknown>): Record<string, unknown> {
   const envName = optionalString(input, 'NODE_ENV') ?? 'development';
   if (!environments.includes(envName as Environment)) {
     error('NODE_ENV', 'must be development, test, staging, or production');
   }
   const protectedEnvironment = envName === 'staging' || envName === 'production';
+  const razorpayMode = providerMode(input, 'RAZORPAY_MODE', envName);
+  const delhiveryMode = providerMode(input, 'DELHIVERY_MODE', envName);
+  const razorpayKeyId = optionalConfigString(input, 'RAZORPAY_KEY_ID');
+  const razorpayKeySecret = optionalConfigString(input, 'RAZORPAY_KEY_SECRET');
+  const razorpayWebhookSecret = optionalConfigString(input, 'RAZORPAY_WEBHOOK_SECRET');
+  const razorpayBaseUrl = parseUrl(input, 'RAZORPAY_BASE_URL', ['https:'], false);
+  const delhiveryApiToken = optionalConfigString(input, 'DELHIVERY_API_TOKEN');
+  const delhiveryBaseUrl = parseUrl(input, 'DELHIVERY_BASE_URL', ['https:'], false);
+  const commerceWorkerEnabled = optionalBoolean(input, 'COMMERCE_WORKER_ENABLED') ?? false;
+  const razorpayModeExplicit = optionalConfigString(input, 'RAZORPAY_MODE') !== undefined;
+  const delhiveryModeExplicit = optionalConfigString(input, 'DELHIVERY_MODE') !== undefined;
+  if (razorpayModeExplicit && envName === 'production' && razorpayMode === 'mock') error('RAZORPAY_MODE', 'mock mode is not permitted in production');
+  if (delhiveryModeExplicit && envName === 'production' && delhiveryMode === 'mock') error('DELHIVERY_MODE', 'mock mode is not permitted in production');
+  if ((razorpayModeExplicit || razorpayKeyId || razorpayKeySecret || razorpayWebhookSecret || razorpayBaseUrl) && razorpayMode !== 'mock' && (!razorpayKeyId || !razorpayKeySecret || !razorpayWebhookSecret || !razorpayBaseUrl)) {
+    error('RAZORPAY_*', 'base URL, key id, key secret, and webhook secret are required outside mock mode');
+  }
+  if ((delhiveryModeExplicit || delhiveryApiToken || delhiveryBaseUrl) && delhiveryMode !== 'mock' && (!delhiveryApiToken || !delhiveryBaseUrl)) error('DELHIVERY_*', 'base URL and API token are required outside mock mode');
+  if (protectedEnvironment && commerceWorkerEnabled !== false) error('COMMERCE_WORKER_ENABLED', 'must remain false until production worker activation is approved');
   const mediaMalwareScanMode = optionalString(input, 'MEDIA_MALWARE_SCAN_MODE') ?? 'required';
   if (mediaMalwareScanMode !== 'required' && mediaMalwareScanMode !== 'skip-staging') {
     error('MEDIA_MALWARE_SCAN_MODE', 'must be required or skip-staging');
@@ -212,6 +240,15 @@ export function validateEnvironment(input: Record<string, unknown>): Record<stri
   return {
     ...input,
     NODE_ENV: envName,
+    RAZORPAY_MODE: razorpayMode,
+    RAZORPAY_KEY_ID: razorpayKeyId,
+    RAZORPAY_KEY_SECRET: razorpayKeySecret,
+    RAZORPAY_WEBHOOK_SECRET: razorpayWebhookSecret,
+    RAZORPAY_BASE_URL: razorpayBaseUrl,
+    DELHIVERY_MODE: delhiveryMode,
+    DELHIVERY_API_TOKEN: delhiveryApiToken,
+    DELHIVERY_BASE_URL: delhiveryBaseUrl,
+    COMMERCE_WORKER_ENABLED: commerceWorkerEnabled,
     PORT: Number(rawPort),
     HOST: rawHost,
     DATABASE_URL: db,
@@ -263,3 +300,4 @@ export function validateEnvironment(input: Record<string, unknown>): Record<stri
     AUTH_CHALLENGE_VERIFY_IP_LIMIT: positiveInteger(input, 'AUTH_CHALLENGE_VERIFY_IP_LIMIT', 60, 100_000),
   };
 }
+
