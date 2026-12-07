@@ -19,7 +19,9 @@
     "deps:check": "node --env-file=.env scripts/check-dependencies.cjs",
     "deps:check:syntax": "node --check scripts/check-dependencies.cjs",
     "demo:seed": "node scripts/seed-ren2-190-demo.cjs",
-    "demo:reset": "node scripts/reset-ren2-190-demo.cjs"
+    "demo:reset": "node scripts/reset-ren2-190-demo.cjs",
+    "demo:auth": "node scripts/configure-ren2-190-demo-auth.cjs",
+    "demo:permissions": "node scripts/grant-ren2-190-demo-permissions.cjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1181.0",
