@@ -17,7 +17,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "deps:check": "node --env-file=.env scripts/check-dependencies.cjs",
-    "deps:check:syntax": "node --check scripts/check-dependencies.cjs"
+    "deps:check:syntax": "node --check scripts/check-dependencies.cjs",
+    "demo:seed": "node scripts/seed-ren2-190-demo.cjs",
+    "demo:reset": "node scripts/reset-ren2-190-demo.cjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1181.0",
