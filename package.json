@@ -22,8 +22,8 @@
     "demo:reset": "node scripts/reset-ren2-190-demo.cjs"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1181.0",
-    "@aws-sdk/s3-request-presigner": "^3.1181.0",
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "@aws-sdk/s3-request-presigner": "^3.1185.0",
     "@fastify/static": "^10.1.12",
     "@nestjs/common": "^12.6.3",
     "@nestjs/config": "^12.1.1",
@@ -35,9 +35,9 @@
     "class-validator": "^0.15.1",
     "drizzle-orm": "^0.45.2",
     "exceljs": "4.4.0",
-    "ioredis": "^6.1.0",
+    "ioredis": "^6.1.1",
     "jszip": "3.10.2",
-    "nodemailer": "^10.6.2",
+    "nodemailer": "^10.6.4",
     "pg": "^8.13.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
@@ -53,7 +53,7 @@
     "@types/unzipper": "0.10.11",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.16.0",
-    "js-yaml": "^5.5.0",
+    "js-yaml": "^5.5.1",
     "openapi-typescript": "^7.13.0",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8.74.0"
